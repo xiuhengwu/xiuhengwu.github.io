@@ -124,6 +124,27 @@
       return { sentence, segments, gapSpecs };
     }
 
+    async function fetchChunk(chunkIdx) {
+      if (loadedSentenceChunks.has(chunkIdx)) return loadedSentenceChunks.get(chunkIdx);
+      const fname = String(chunkIdx).padStart(2, "0");
+      const res = await fetch(`./data/sentences_${fname}.json`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      loadedSentenceChunks.set(chunkIdx, data);
+      return data;
+    }
+
+    function prefetchRandomChunk() {
+      if (!sentenceManifest || loadedSentenceChunks.size >= sentenceManifest.chunks) return;
+      const missing = [];
+      for (let i = 0; i < sentenceManifest.chunks; i++) {
+        if (!loadedSentenceChunks.has(i)) missing.push(i);
+      }
+      if (missing.length === 0) return;
+      const pick = missing[Math.floor(Math.random() * missing.length)];
+      fetchChunk(pick).catch(() => {});
+    }
+
     async function getRandomSentenceStatic(level, sMode) {
       if (!sentenceManifest) {
         const res = await fetch("./data/sentences_manifest.json");
@@ -132,26 +153,36 @@
       }
       const maxFlag = level === "b1" ? 1 : (level === "b2" ? 2 : 3);
       const needArt = sMode === "no_article";
+
+      // Zuerst aus bereits geladenen Chunks bedienen (0 ms, kein "..." Flackern)
+      if (loadedSentenceChunks.size === 0) {
+        await fetchChunk(Math.floor(Math.random() * sentenceManifest.chunks));
+      }
+      const loadedKeys = Array.from(loadedSentenceChunks.keys());
+      for (let i = 0; i < loadedKeys.length * 2; i++) {
+        const chunk = loadedSentenceChunks.get(loadedKeys[Math.floor(Math.random() * loadedKeys.length)]);
+        const filtered = chunk.filter(
+          (it) => it[2] <= maxFlag && (!needArt || it[1].some((g) => g.length >= 7))
+        );
+        if (filtered.length > 0) {
+          if (loadedSentenceChunks.size < 3) prefetchRandomChunk();
+          const item = filtered[Math.floor(Math.random() * filtered.length)];
+          const built = buildTokensStatic(item[0], item[1], sMode);
+          return { sentence: built.sentence, segments: built.segments, gaps: built.gapSpecs };
+        }
+      }
+
+      // Fallback: weiteren Chunk nachladen, falls bisherige Chunks keinen Treffer hatten
       for (let attempt = 0; attempt < 12; attempt++) {
         const chunkIdx = Math.floor(Math.random() * sentenceManifest.chunks);
-        if (!loadedSentenceChunks.has(chunkIdx)) {
-          const fname = String(chunkIdx).padStart(2, "0");
-          const res = await fetch(`./data/sentences_${fname}.json`);
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          loadedSentenceChunks.set(chunkIdx, await res.json());
-        }
-        const chunk = loadedSentenceChunks.get(chunkIdx);
+        const chunk = await fetchChunk(chunkIdx);
         const filtered = chunk.filter(
           (it) => it[2] <= maxFlag && (!needArt || it[1].some((g) => g.length >= 7))
         );
         if (filtered.length === 0) continue;
         const item = filtered[Math.floor(Math.random() * filtered.length)];
         const built = buildTokensStatic(item[0], item[1], sMode);
-        return {
-          sentence: built.sentence,
-          segments: built.segments,
-          gaps: built.gapSpecs,
-        };
+        return { sentence: built.sentence, segments: built.segments, gaps: built.gapSpecs };
       }
       throw new Error("Kein passender Satz gefunden.");
     }
@@ -565,7 +596,9 @@
       sFeedback.className = "feedback hidden";
       sFeedbackMain.textContent = "";
       sFeedbackSub.textContent = "";
-      sentenceBox.textContent = "...";
+      if (loadedSentenceChunks.size === 0) {
+        sentenceBox.textContent = "...";
+      }
       gapInputs = [];
       activeGapIdx = 0;
 
