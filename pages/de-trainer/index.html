@@ -1,0 +1,883 @@
+<!doctype html><html lang=de><meta charset=UTF-8><meta content="width=device-width,initial-scale=1.0" name=viewport><title>DE TRAINER</title><style>:root{--bg:#323437;--surface:#2c2e31;--fg:#d4dbe4;--muted:#6e747c;--border:#45474a;--accent:#5bc0de;--ok:#68b684;--err:#ca4754;--warn:#e2b714;--streak:#e2b714;--input-focus-bg:#26282b;--overlay-bg:#2c2e31d6;--font:"JetBrains Mono","Fira Code","SFMono-Regular",Consolas,monospace}@media (prefers-color-scheme:light){:root{--bg:#e1e1e3;--surface:#d6d6d9;--fg:#323437;--muted:#7e8083;--border:#b8b9bd;--accent:#079;--ok:#2e8555;--err:#ca4754;--warn:#b8860b;--streak:#c99e08;--input-focus-bg:#c9cacd;--overlay-bg:#e1e1e3d9}}*{box-sizing:border-box;border-radius:0;margin:0;padding:0}html,body{background:var(--bg);min-height:100dvh;color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased}body{flex-direction:column;justify-content:space-between;max-width:820px;margin:0 auto;padding:24px;display:flex}header{border-bottom:2px solid var(--border);letter-spacing:.08em;text-transform:uppercase;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;font-size:.85rem;display:flex}@keyframes shake{0%,to{transform:translate(0)}20%{transform:translate(-6px)}40%{transform:translate(6px)}60%{transform:translate(-4px)}80%{transform:translate(4px)}}@keyframes okFlash{0%{border-color:var(--ok)}75%{border-color:var(--ok)}to{border-color:var(--fg)}}@keyframes pop{0%{transform:scale(1)}50%{color:var(--accent);transform:scale(1.14)}to{transform:scale(1)}}@keyframes scanIn{0%{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}.panel.shake{border-color:var(--err);animation:.18s linear shake}.panel.ok-flash{animation:.38s ease-out okFlash}.scan-in{animation:.12s ease-out scanIn}.pop{animation:.22s ease-out pop}@keyframes streakPop{0%{opacity:0;transform:scale(.6)}65%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}@keyframes flamePulse{0%,to{transform:scale(1)rotate(-4deg)}50%{transform:scale(1.16)rotate(4deg)}}.streak-overlay{background:var(--overlay-bg);z-index:50;justify-content:center;align-items:center;display:none;position:fixed;inset:0}.streak-overlay.show{display:flex}.streak-overlay.show .streak-badge{animation:.28s cubic-bezier(.22,1,.36,1) forwards streakPop}.streak-badge{background:var(--surface);border:3px solid var(--streak);text-align:center;flex-direction:column;align-items:center;gap:12px;padding:36px 56px;display:flex;position:relative}.streak-close-btn{color:var(--muted);background:0 0;border:none;justify-content:center;align-items:center;padding:4px;display:inline-flex;position:absolute;top:10px;right:10px}.streak-close-btn:hover:not(:disabled){color:var(--fg);background:0 0}.streak-flame{color:var(--streak);animation:.38s ease-in-out infinite flamePulse;display:inline-flex}.streak-num{color:var(--streak);font-size:4.5rem;font-weight:900;line-height:1}.streak-label{letter-spacing:.16em;text-transform:uppercase;color:var(--fg);font-size:1.35rem;font-weight:800}.filter-modal{background:var(--overlay-bg);z-index:60;justify-content:center;align-items:center;display:none;position:fixed;inset:0}.filter-modal.show{display:flex}.filter-card{background:var(--surface);border:2px solid var(--fg);flex-direction:column;gap:20px;width:min(460px,92vw);padding:28px 32px;display:flex}.filter-title{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-size:1.05rem;font-weight:800}.filter-group{flex-direction:column;gap:8px;display:flex}.filter-options{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.mode-options{flex-direction:column;gap:8px;display:flex}.mode-opt-btn{text-align:left;text-transform:none;letter-spacing:.02em;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;display:flex}.mode-opt-btn .opt-name{text-transform:uppercase;white-space:nowrap;font-size:.8rem;font-weight:700}.mode-opt-btn .opt-ex{color:var(--muted);font-size:.78rem;font-weight:400}.key-btn.selected{border-color:var(--accent);color:var(--accent)}.key-btn.selected .opt-ex{color:var(--fg)}.cheat-card{background:var(--surface);border:2px solid var(--fg);flex-direction:column;gap:16px;width:min(820px,94vw);max-height:85vh;padding:24px 28px;display:flex}.cheat-head{border-bottom:2px solid var(--border);justify-content:space-between;align-items:center;padding-bottom:10px;display:flex}.cheat-body{color:var(--fg);padding-right:6px;font-family:Noto Sans,DejaVu Sans,Verdana,Segoe UI,sans-serif;font-size:.88rem;line-height:1.55;overflow-y:auto}.cheat-body h2{color:var(--accent);letter-spacing:.08em;margin:18px 0 8px;font-size:1rem}.cheat-body h2:first-child{margin-top:4px}.cheat-body p{margin:8px 0}.cheat-body table{border-collapse:collapse;width:100%;max-width:100%;margin:8px 0 14px;font-size:.8rem;display:block;overflow-x:auto}.cheat-body th,.cheat-body td{border:1px solid var(--border);text-align:left;vertical-align:top;padding:6px 8px}.cheat-body th{background:var(--bg);color:var(--accent);font-weight:700}.cheat-body mark.hl{color:var(--accent);background:0 0;font-weight:800;text-decoration:underline}.cheat-callout{border-left:3px solid var(--err);background:var(--bg);margin:12px 0;padding:10px 12px;font-size:.8rem}.cheat-footnotes{border-top:1px solid var(--border);color:var(--muted);margin-top:10px;padding-top:8px;font-size:.76rem}.brand-row{align-items:center;gap:12px;display:flex}.brand{color:var(--accent);font-weight:700}.nav-btn{background:var(--bg);color:var(--muted);border:2px solid var(--border);justify-content:center;align-items:center;height:28px;padding:0 10px;font-size:.75rem;display:inline-flex}.nav-btn.active{border-color:var(--accent);color:var(--accent)}.stats{align-items:center;gap:14px;display:flex}.stat-best{color:var(--streak);font-weight:700}main{flex-direction:column;flex:1;justify-content:center;gap:24px;padding:28px 0;display:flex}.panel{border:2px solid var(--border);background:var(--surface);flex-direction:column;gap:22px;padding:28px 24px;display:flex}.hidden{display:none!important}.label{letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-size:.75rem}.sentence-box{color:var(--fg);font-size:clamp(1.25rem,3vw,1.75rem);font-weight:600;line-height:1.7}.gap-wrap{white-space:nowrap;align-items:baseline;display:inline-flex}.gap-stem{color:var(--accent);font-weight:800}.gap-input{background:var(--bg);border:none;border-bottom:3px solid var(--muted);width:4.2ch;color:var(--fg);font-family:var(--font);font-size:inherit;text-align:center;text-transform:lowercase;outline:none;margin:0 2px;padding:0 2px;font-weight:800}.gap-input.gap-art{width:5.8ch}.gap-input.gap-cap{text-transform:none}.gap-input:focus{border-bottom-color:var(--accent);background:var(--input-focus-bg)}.gap-input.ok{border-bottom-color:var(--ok);color:var(--ok)}.gap-input.err{border-bottom-color:var(--err);color:var(--err)}.action-row{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;display:flex}.quick-endings{flex-wrap:wrap;gap:6px;display:flex}.noun{word-break:break-word;color:var(--fg);font-size:clamp(2rem,6vw,3.5rem);font-weight:800;line-height:1.1}.input-row{border:2px solid var(--fg);background:var(--bg);gap:0;display:flex}.input-row:focus-within{border-color:var(--accent)}input[type=text].genus-input{color:var(--fg);font-family:var(--font);text-transform:lowercase;background:0 0;border:none;outline:none;flex:1;padding:14px 16px;font-size:1.25rem;font-weight:700}input[type=text]::placeholder{color:var(--muted);text-transform:none;font-weight:400}button{font-family:var(--font);letter-spacing:.08em;text-transform:uppercase;background:var(--fg);color:var(--bg);cursor:pointer;touch-action:manipulation;border:none;padding:12px 18px;font-size:.85rem;font-weight:700}button:hover:not(:disabled){background:var(--accent);color:var(--bg)}button:disabled{opacity:.35;cursor:not-allowed}.quick-keys{grid-template-columns:repeat(3,1fr);gap:8px;display:grid}.key-btn{background:var(--bg);color:var(--fg);border:2px solid var(--border);padding:8px 12px;font-size:.8rem}.key-btn:hover:not(:disabled){border-color:var(--accent);background:var(--bg);color:var(--accent)}.feedback{border:2px solid var(--border);flex-direction:column;justify-content:center;gap:4px;padding:12px 16px;display:flex}.feedback-sub:empty{display:none}.feedback.err{border-color:var(--err);color:var(--err)}.feedback.warn{border-color:var(--warn);color:var(--warn)}.feedback-main{font-size:1rem;font-weight:700}.feedback-sub{color:var(--muted);font-size:.8rem;line-height:1.5}.feedback.err .feedback-sub,.feedback.warn .feedback-sub{color:var(--fg)}footer{border-top:2px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;justify-content:space-between;align-items:center;padding-top:12px;font-size:.75rem;display:flex}@media (width<=600px){body{padding:12px}main{gap:16px;padding:16px 0}.panel{gap:16px;padding:18px 14px}.sentence-box{font-size:1.15rem;line-height:1.9}.gap-input,input[type=text].genus-input{font-size:1.15rem}#quick-endings .key-btn,.quick-keys .key-btn,#sentence-submit-btn,#genus-submit-btn{min-height:44px}#quick-endings .key-btn{padding:10px 14px}.cheat-card{width:96vw;padding:16px}}</style><body><header><div class=brand-row><span class=brand>DE TRAINER</span><button class="nav-btn active" id=mode-sentence-btn type=button>[SATZ]</button><button class=nav-btn id=mode-genus-btn type=button>[GENUS]</button><button style="padding:0 8px" aria-label=Einstellungen class=nav-btn id=settings-btn title=Einstellungen type=button><svg viewbox="0 0 16 16" fill=none height=13 stroke=currentColor stroke-width=1.8 width=13><line x1=2 x2=14 y1=4 y2=4></line><circle cx=5 cy=4 fill=var(--bg) r=1.5></circle><line x1=2 x2=14 y1=8 y2=8></line><circle cx=11 cy=8 fill=var(--bg) r=1.5></circle><line x1=2 x2=14 y1=12 y2=12></line><circle cx=7 cy=12 fill=var(--bg) r=1.5></circle></svg></button></div><div class=stats><span>QUOTE: <span id=score-acc>100%</span></span><span id=streak-wrap>STRK: <span id=score-streak>0</span></span><span class=stat-best>BEST: <span id=score-best>0</span></span></div></header><div aria-labelledby=filter-modal-title aria-modal=true class=filter-modal id=filter-modal role=dialog><div class=filter-card><div class=filter-title id=filter-modal-title>EINSTELLUNGEN</div><div class=filter-group><div class=label>SPRACHNIVEAU</div><div class=filter-options><button class=key-btn data-modal-level=b1 type=button>≤ B1</button><button class=key-btn data-modal-level=b2 type=button>≤ B2</button><button class=key-btn data-modal-level=all type=button>ALLE</button></div></div><div class=filter-group><div class=label>PRÜFMODUS FÜR SÄTZE</div><div class=mode-options><button class="key-btn mode-opt-btn" data-modal-mode=with_hint type=button><span class=opt-name>Artikel + Hinweis</span> <span class=opt-ex>Es war ein schön__ Tag (m.)</span></button><button class="key-btn mode-opt-btn" data-modal-mode=with_article type=button><span class=opt-name>Artikel</span> <span class=opt-ex>Es war ein schön__ Tag.</span></button><button class="key-btn mode-opt-btn" data-modal-mode=no_article type=button><span class=opt-name>Ohne Artikel</span> <span class=opt-ex>Es war __ schön__ Tag.</span></button></div></div><button id=settings-ok-btn type=button>OK</button></div></div><div aria-live=polite class=streak-overlay id=streak-toast><div class=streak-badge><button aria-label=Schließen class=streak-close-btn id=streak-close-btn title=Schließen type=button><svg viewbox="0 0 16 16" fill=none height=13 stroke=currentColor stroke-width=2 width=13><line x1=3 x2=13 y1=3 y2=13></line><line x1=13 x2=3 y1=3 y2=13></line></svg></button><span aria-hidden=true class=streak-flame> <svg viewbox="0 0 24 24" fill=currentColor height=64 width=64><path d="M13.5 2C13.5 2 14.5 5.5 11.5 8.5C9.5 10.5 9 12.5 9 14C9 15.66 10.34 17 12 17C13.66 17 15 15.66 15 14C15 12.8 14.2 11.5 14.2 11.5C16.5 12.5 18 14.8 18 17.5C18 20.5 15.3 22 12 22C8.7 22 6 19.3 6 16C6 11.5 9.5 7 13.5 2Z"/></svg> </span><span class=streak-num id=streak-toast-num>3</span><span class=streak-label id=streak-toast-label>STREAK!</span></div></div><main><section class=panel id=sentence-panel><form autocomplete=off id=sentence-form><div class=sentence-box id=sentence-box>...</div><div class=action-row style=margin-top:22px><div class=quick-endings id=quick-endings><button class=key-btn data-end=e type=button>-e</button><button class=key-btn data-end=en type=button>-en</button><button class=key-btn data-end=er type=button>-er</button><button class=key-btn data-end=es type=button>-es</button><button class=key-btn data-end=em type=button>-em</button></div><button id=sentence-submit-btn>PRÜFEN</button></div></form><div class="feedback hidden" id=s-feedback><div class=feedback-main id=s-feedback-main></div><div class=feedback-sub id=s-feedback-sub></div></div></section><section class="panel hidden" id=genus-panel><div class=noun id=noun>...</div><form autocomplete=off id=genus-form><div class=input-row><input aria-label="Artikel eingeben" placeholder="der / die / das" autocapitalize=off autocomplete=off autocorrect=off class=genus-input enterkeyhint=done id=article-input spellcheck=false><button id=genus-submit-btn>PRÜFEN</button></div></form><div class=quick-keys><button class="key-btn genus-key" data-art=der type=button>[1] DER</button><button class="key-btn genus-key" data-art=die type=button>[2] DIE</button><button class="key-btn genus-key" data-art=das type=button>[3] DAS</button></div><div class="feedback hidden" id=g-feedback><div class=feedback-main id=g-feedback-main></div><div class=feedback-sub id=g-feedback-sub></div></div></section></main><div aria-labelledby=cheat-modal-title aria-modal=true class=filter-modal id=cheat-modal role=dialog><div class=cheat-card><div class=cheat-head><span class=filter-title id=cheat-modal-title>CHEAT SHEET</span><button style="padding:0 8px" aria-label=Schließen class=nav-btn id=cheat-close-btn title=Schließen type=button><svg viewbox="0 0 16 16" fill=none height=13 stroke=currentColor stroke-width=2 width=13><line x1=3 x2=13 y1=3 y2=13></line><line x1=13 x2=3 y1=3 y2=13></line></svg></button></div><div class=cheat-body id=cheat-body></div></div></div><footer><span><button class=nav-btn id=cheat-sheet-btn type=button>CHEAT SHEET</button></span><span></span></footer><script>// --- Cyberpunk Web Audio Synth ---
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "square", gainVal = 0.08, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function sfxKey() { playTone(920, 0.03, "triangle", 0.14); }
+    function sfxNext() { playTone(440, 0.05, "square", 0.16); playTone(660, 0.06, "square", 0.16, 0.04); }
+    function sfxOk(currStreak = 1) {
+      const mult = Math.pow(1.059463, Math.min(currStreak - 1, 8));
+      playTone(523.25 * mult, 0.08, "triangle", 0.3, 0);
+      playTone(659.25 * mult, 0.08, "triangle", 0.3, 0.06);
+      playTone(783.99 * mult, 0.14, "triangle", 0.34, 0.12);
+    }
+    function sfxStreakMilestone() {
+      playTone(523.25, 0.08, "square", 0.24, 0);
+      playTone(659.25, 0.08, "square", 0.24, 0.07);
+      playTone(783.99, 0.08, "square", 0.24, 0.14);
+      playTone(1046.5, 0.22, "square", 0.28, 0.21);
+    }
+    function sfxErr() {
+      playTone(190, 0.14, "sawtooth", 0.28, 0);
+      playTone(115, 0.22, "sawtooth", 0.3, 0.1);
+    }
+    function sfxWarn() {
+      playTone(360, 0.08, "triangle", 0.36, 0);
+      playTone(290, 0.11, "triangle", 0.36, 0.09);
+    }
+
+    
+    // --- Static GitHub Pages Data Layer ---
+    let sentenceManifest = null;
+    const loadedSentenceChunks = new Map();
+    let nounsData = null;
+    const nounsByLevel = { b1: null, b2: null, all: null };
+
+    function buildTokensStatic(sentence, rawGaps, sMode) {
+      const gapSpecs = [];
+      const seenArts = new Set();
+      const hintInserts = new Map();
+
+      for (const g of rawGaps) {
+        const [start, end, endLen, headEnd, hint, artStart, artEnd] = g;
+        const stem = sentence.slice(start, end - endLen);
+        const ending = sentence.slice(end - endLen, end).toLowerCase();
+        const word = sentence.slice(start, end);
+        if (sMode === "no_article" && artStart !== undefined) {
+          const artWord = sentence.slice(artStart, artEnd);
+          const key = `${artStart}:${artEnd}`;
+          if (!seenArts.has(key)) {
+            seenArts.add(key);
+            gapSpecs.push({
+              kind: "art",
+              start: artStart,
+              end: artEnd,
+              stem: "",
+              expected: artWord.toLowerCase(),
+              word: artWord,
+            });
+          }
+        }
+        gapSpecs.push({
+          kind: "adj",
+          start,
+          end,
+          stem,
+          expected: ending,
+          word,
+        });
+        if (sMode === "with_hint" && hint && headEnd !== undefined && !hintInserts.has(headEnd)) {
+          hintInserts.set(headEnd, ` (${hint})`);
+        }
+      }
+
+      gapSpecs.sort((a, b) => a.start - b.start);
+      const sortedHints = Array.from(hintInserts.entries()).sort((a, b) => a[0] - b[0]);
+
+      function sliceWithHints(a, b) {
+        if (sortedHints.length === 0) return sentence.slice(a, b);
+        let out = "";
+        let cur = a;
+        for (const [pos, text] of sortedHints) {
+          if (pos >= a && pos <= b) {
+            out += sentence.slice(cur, pos) + text;
+            cur = pos;
+          }
+        }
+        out += sentence.slice(cur, b);
+        return out;
+      }
+
+      const segments = [];
+      let cursor = 0;
+      gapSpecs.forEach((spec, idx) => {
+        segments.push(sliceWithHints(cursor, spec.start));
+        spec.index = idx;
+        cursor = spec.end;
+      });
+      segments.push(sliceWithHints(cursor, sentence.length));
+      return { sentence, segments, gapSpecs };
+    }
+
+    async function getRandomSentenceStatic(level, sMode) {
+      if (!sentenceManifest) {
+        const res = await fetch("./data/sentences_manifest.json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        sentenceManifest = await res.json();
+      }
+      const maxFlag = level === "b1" ? 1 : (level === "b2" ? 2 : 3);
+      const needArt = sMode === "no_article";
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const chunkIdx = Math.floor(Math.random() * sentenceManifest.chunks);
+        if (!loadedSentenceChunks.has(chunkIdx)) {
+          const fname = String(chunkIdx).padStart(2, "0");
+          const res = await fetch(`./data/sentences_${fname}.json`);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          loadedSentenceChunks.set(chunkIdx, await res.json());
+        }
+        const chunk = loadedSentenceChunks.get(chunkIdx);
+        const filtered = chunk.filter(
+          (it) => it[2] <= maxFlag && (!needArt || it[1].some((g) => g.length >= 7))
+        );
+        if (filtered.length === 0) continue;
+        const item = filtered[Math.floor(Math.random() * filtered.length)];
+        const built = buildTokensStatic(item[0], item[1], sMode);
+        return {
+          sentence: built.sentence,
+          segments: built.segments,
+          gaps: built.gapSpecs,
+        };
+      }
+      throw new Error("Kein passender Satz gefunden.");
+    }
+
+    async function ensureNounsLoaded() {
+      if (nounsData) return;
+      const res = await fetch("./data/nouns.json");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      nounsData = await res.json();
+      nounsByLevel.b1 = nounsData.filter((n) => n[2] === 1);
+      nounsByLevel.b2 = nounsData.filter((n) => n[2] <= 2);
+      nounsByLevel.all = nounsData;
+    }
+
+    async function getRandomNounStatic(level) {
+      await ensureNounsLoaded();
+      const pool = nounsByLevel[level] || nounsByLevel.b1;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    
+    // --- State ---
+    let mode = window.location.hash.toLowerCase() === "#genus" ? "genus" : "sentence";
+    let okCount = 0;
+    let errCount = 0;
+    let streak = 0;
+    let bestStreak = Number(localStorage.getItem("de_trainer_best_streak") || "0");
+    let recordBrokenThisStreak = false;
+
+    const accEl = document.getElementById("score-acc");
+    const streakEl = document.getElementById("score-streak");
+    const bestEl = document.getElementById("score-best");
+    const streakWrap = document.getElementById("streak-wrap");
+    const streakToast = document.getElementById("streak-toast");
+    const streakToastNum = document.getElementById("streak-toast-num");
+    const streakToastLabel = document.getElementById("streak-toast-label");
+    const streakCloseBtn = document.getElementById("streak-close-btn");
+    let streakPopupOpen = false;
+    const modeSentenceBtn = document.getElementById("mode-sentence-btn");
+    const modeGenusBtn = document.getElementById("mode-genus-btn");
+    const sentencePanel = document.getElementById("sentence-panel");
+    const genusPanel = document.getElementById("genus-panel");
+    const settingsBtn = document.getElementById("settings-btn");
+    const filterModal = document.getElementById("filter-modal");
+    const modalLevelBtns = document.querySelectorAll("[data-modal-level]");
+    const modalModeBtns = document.querySelectorAll("[data-modal-mode]");
+    const settingsOkBtn = document.getElementById("settings-ok-btn");
+
+    let wordFilter = localStorage.getItem("de_trainer_word_filter");
+    let sentenceMode = localStorage.getItem("de_trainer_sentence_mode") || "with_article";
+    let pendingLevel = wordFilter || "b1";
+    let pendingSentenceMode = sentenceMode;
+    let settingsModalOpen = false;
+
+    function syncModalSelection() {
+      modalLevelBtns.forEach((b) => b.classList.toggle("selected", b.dataset.modalLevel === pendingLevel));
+      modalModeBtns.forEach((b) => b.classList.toggle("selected", b.dataset.modalMode === pendingSentenceMode));
+    }
+
+    function openSettingsModal() {
+      pendingLevel = wordFilter || "b1";
+      pendingSentenceMode = sentenceMode || "with_article";
+      syncModalSelection();
+      settingsModalOpen = true;
+      filterModal.classList.add("show");
+      settingsOkBtn.focus();
+    }
+
+    function saveSettingsModal() {
+      settingsModalOpen = false;
+      filterModal.classList.remove("show");
+      sentenceMode = pendingSentenceMode;
+      localStorage.setItem("de_trainer_sentence_mode", sentenceMode);
+      sfxNext();
+      applyWordFilter(pendingLevel, true);
+    }
+
+    // --- Cheat Sheet Modal ---
+    const cheatBtn = document.getElementById("cheat-sheet-btn");
+    const cheatModal = document.getElementById("cheat-modal");
+    const cheatTitle = document.getElementById("cheat-modal-title");
+    const cheatBody = document.getElementById("cheat-body");
+    const cheatCloseBtn = document.getElementById("cheat-close-btn");
+    let cheatModalOpen = false;
+
+    const CHEAT_GENUS_HTML = `
+      <p><strong>Die meisten Nomen muss man mit Artikel lernen, aber es gibt auch einige Regeln:</strong></p>
+      <h2>DER</h2>
+      <table>
+        <thead><tr><th>Regel / Kategorie</th><th>Beispiele</th></tr></thead>
+        <tbody>
+          <tr><td><strong>männliche Personen</strong></td><td><em>Mann, Lehrer</em></td></tr>
+          <tr><td><strong>Nomen, die von einem Verb kommen, ohne <em>-en</em></strong></td><td><em>fliegen</em> → <em>Flug</em></td></tr>
+          <tr><td><strong>Automarken</strong></td><td><em>VW, Jaguar</em></td></tr>
+          <tr><td><strong>Himmelsrichtungen</strong></td><td><em>Norden</em></td></tr>
+          <tr><td><strong>Alkohol</strong></td><td><em>Rum, Gin</em> (aber: <em>das Bier</em>)</td></tr>
+          <tr><td><strong>viele Zeitangaben</strong></td><td><em>Montag, Mai, Frühling</em></td></tr>
+          <tr><td><strong>viele Wetterwörter</strong></td><td><em>Regen, Wind, Frost</em></td></tr>
+          <tr><td><strong>-ling</strong></td><td><em>Zwilling</em> (Plural <em>-linge</em>)</td></tr>
+          <tr><td><strong>-er (90 %)</strong></td><td><em>Keller</em> (Plural <em>-er</em>)</td></tr>
+          <tr><td><strong>-ismus</strong></td><td><em>Impressionismus</em> (Plural <em>-ismen</em>)</td></tr>
+          <tr><td><strong>-ist</strong></td><td><em>Anarchist</em> (Plural <em>-isten</em>)</td></tr>
+          <tr><td><strong>-ant, -and, -ent</strong></td><td><em>Praktikant, Doktorand, Dissident</em> (Plural + <em>-en</em>)</td></tr>
+          <tr><td><strong>-et</strong></td><td><em>Planet</em> (Plural <em>-eten</em>)</td></tr>
+          <tr><td><strong>-or</strong></td><td><em>Doktor</em> (Plural <em>-oren</em>)</td></tr>
+        </tbody>
+      </table>
+      <h2>DAS</h2>
+      <table>
+        <thead><tr><th>Regel / Kategorie</th><th>Beispiele</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Verben im Infinitiv</strong></td><td><em>Schlafen</em> (kein Plural)</td></tr>
+          <tr><td><strong>substantivierte Adverbien, Farben, Adjektive + <em>e</em></strong></td><td><em>Hier, Grün, Ja, Schöne</em> (kein Plural)</td></tr>
+          <tr><td><strong>Buchstaben</strong></td><td><em>A</em></td></tr>
+          <tr><td><strong>Metalle</strong></td><td><em>Silber</em></td></tr>
+          <tr><td><strong>chemische Elemente</strong></td><td><em>Uran</em></td></tr>
+          <tr><td><strong>Sprachen</strong></td><td><em>Englisch</em></td></tr>
+          <tr><td><strong>-chen</strong></td><td><em>Mädchen</em> (Plural <em>-chen</em>)</td></tr>
+          <tr><td><strong>-lein</strong></td><td><em>Fräulein</em> (Plural <em>-lein</em>)</td></tr>
+          <tr><td><strong>Ge- (90 %)</strong></td><td><em>Gesicht</em></td></tr>
+          <tr><td><strong>-nis (90 %)</strong></td><td><em>Ergebnis</em> (Plural <em>-nisse</em>)</td></tr>
+          <tr><td><strong>-ment</strong></td><td><em>Parlament</em> (Plural <em>-mente</em>)</td></tr>
+          <tr><td><strong>-um</strong></td><td><em>Museum</em></td></tr>
+        </tbody>
+      </table>
+      <h2>DIE</h2>
+      <table>
+        <thead><tr><th>Regel / Kategorie</th><th>Beispiele</th></tr></thead>
+        <tbody>
+          <tr><td><strong>weibliche Personen</strong></td><td><em>Frau, Lehrerin</em> (aber: <em>das Mädchen, das Fräulein, das Weib</em>)</td></tr>
+          <tr><td><strong>Nomen, die von einem Verb kommen, ohne <em>-en</em> + <em>t</em></strong></td><td><em>fahren</em> → <em>Fahrt*</em></td></tr>
+          <tr><td><strong>Obst</strong></td><td><em>Banane</em> (aber: <em>der Apfel, der Pfirsich</em>)</td></tr>
+          <tr><td><strong>Motorradmarken</strong></td><td><em>Yamaha</em></td></tr>
+          <tr><td><strong>Zahlen</strong></td><td><em>Drei</em></td></tr>
+          <tr><td><strong>-ei</strong></td><td><em>Bäckerei</em> (Plural <em>-eien</em>)</td></tr>
+          <tr><td><strong>-eit</strong></td><td><em>Freiheit, Freundlichkeit</em> (Plural <em>-eiten</em>)</td></tr>
+          <tr><td><strong>-in</strong></td><td><em>Schülerin</em> (Plural <em>-innen</em>)</td></tr>
+          <tr><td><strong>-schaft</strong></td><td><em>Freundschaft</em> (Plural <em>-schaften</em>)</td></tr>
+          <tr><td><strong>-ung</strong></td><td><em>Ladung</em> (Plural <em>-ungen</em>)</td></tr>
+          <tr><td><strong>-e (90 %)</strong></td><td><em>Flasche</em> (Plural <em>-en</em>)</td></tr>
+          <tr><td><strong>-enz</strong></td><td><em>Tendenz</em> (Plural <em>-enzen</em>)</td></tr>
+          <tr><td><strong>-ie</strong></td><td><em>Fantasie</em> (Plural <em>-ien</em>)</td></tr>
+          <tr><td><strong>-ik</strong></td><td><em>Musik</em> (meistens kein Plural)</td></tr>
+          <tr><td><strong>-ion</strong></td><td><em>Position</em> (Plural <em>-ionen</em>)</td></tr>
+          <tr><td><strong>-itis</strong></td><td><em>Sinusitis</em></td></tr>
+          <tr><td><strong>-tät</strong></td><td><em>Universität</em> (Plural <em>-täten</em>)</td></tr>
+          <tr><td><strong>-ur</strong></td><td><em>Tastatur</em> (Plural <em>-uren</em>; aber: <em>das Abitur</em>)</td></tr>
+        </tbody>
+      </table>
+      <p>* Wenn <em>t</em> schon im Verbstamm enthalten ist, sind einige Nomen feminin, einige maskulin: <em>der Rat, die Antwort</em>.</p>
+      <p>Bei Komposita bestimmt das letzte Wort den Artikel (<strong>der</strong> Englisch<strong>lehrer</strong>).</p>
+      <p>Bei Abkürzungen wird der gleiche Artikel verwendet wie beim ausgeschriebenen Wort (<strong>der</strong> <em>Lkw</em> = <strong>der</strong> <em>Lastkraftwagen</em>, <strong>die</strong> <em>Info</em> = <strong>die</strong> <em>Information</em>).</p>
+    `;
+
+    const CHEAT_ADJ_HTML = `
+      <h2>Deklinationstabelle von Adjektiven</h2>
+      <table>
+        <thead>
+          <tr><th>Fall</th><th>Maskulin</th><th>Neutral</th><th>Feminin</th><th>Plural</th></tr>
+        </thead>
+        <tbody>
+          <tr><td rowspan="3"><strong>Nominativ</strong></td><td>der schnell<mark class="hl">e</mark> <strong>Zug</strong></td><td>das schnell<mark class="hl">e</mark> <strong>Auto</strong></td><td>die schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>die lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>ein schnell<mark class="hl">er</mark> <strong>Zug</strong></td><td>ein schnell<mark class="hl">es</mark> <strong>Auto</strong></td><td>eine schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>keine lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>schnell<mark class="hl">er</mark> <strong>Zug</strong></td><td>schnell<mark class="hl">es</mark> <strong>Auto</strong></td><td>schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>lang<mark class="hl">e</mark> <strong>Staus</strong></td></tr>
+          <tr><td rowspan="3"><strong>Akkusativ</strong></td><td>den schnell<mark class="hl">en</mark> <strong>Zug</strong></td><td>das schnell<mark class="hl">e</mark> <strong>Auto</strong></td><td>die schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>die lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>einen schnell<mark class="hl">en</mark> <strong>Zug</strong></td><td>ein schnell<mark class="hl">es</mark> <strong>Auto</strong></td><td>eine schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>keine lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>schnell<mark class="hl">en</mark> <strong>Zug</strong></td><td>schnell<mark class="hl">es</mark> <strong>Auto</strong></td><td>schnell<mark class="hl">e</mark> <strong>U-Bahn</strong></td><td>lang<mark class="hl">e</mark> <strong>Staus</strong></td></tr>
+          <tr><td rowspan="3"><strong>Dativ</strong></td><td>dem schnell<mark class="hl">en</mark> <strong>Zug</strong></td><td>dem schnell<mark class="hl">en</mark> <strong>Auto</strong></td><td>der schnell<mark class="hl">en</mark> <strong>U-Bahn</strong></td><td>den lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>einem schnell<mark class="hl">en</mark> <strong>Zug</strong></td><td>einem schnell<mark class="hl">en</mark> <strong>Auto</strong></td><td>einer schnell<mark class="hl">en</mark> <strong>U-Bahn</strong></td><td>keinen lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>schnell<mark class="hl">em</mark> <strong>Zug</strong></td><td>schnell<mark class="hl">em</mark> <strong>Auto</strong></td><td>schnell<mark class="hl">er</mark> <strong>U-Bahn</strong></td><td>lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td rowspan="3"><strong>Genitiv</strong></td><td>des schnell<mark class="hl">en</mark> <strong>Zugs</strong></td><td>des schnell<mark class="hl">en</mark> <strong>Autos</strong></td><td>der schnell<mark class="hl">en</mark> <strong>U-Bahn</strong></td><td>der lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>eines schnell<mark class="hl">en</mark> <strong>Zugs</strong></td><td>eines schnell<mark class="hl">en</mark> <strong>Autos</strong></td><td>einer schnell<mark class="hl">en</mark> <strong>U-Bahn</strong></td><td>keiner lang<mark class="hl">en</mark> <strong>Staus</strong></td></tr>
+          <tr><td>schnell<mark class="hl">en</mark> <strong>Zugs</strong></td><td>schnell<mark class="hl">en</mark> <strong>Autos</strong></td><td>schnell<mark class="hl">er</mark> <strong>U-Bahn</strong></td><td>lang<mark class="hl">er</mark> <strong>Staus</strong></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead>
+          <tr><th>≈ Definiter Artikel</th><th>≈ Null Artikel</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>Singular und Plural</strong><br>
+              <em>dieser, jeder, jener, welcher, mancher¹, solcher</em><br>
+              <strong>Nur Plural</strong><br>
+              <em>beide, die beiden, alle, sämtliche</em><br><br>
+              (Die Wörter selbst werden dekliniert wie der definite Artikel)
+            </td>
+            <td>
+              <em>wenige, einige², mehrere, etliche, viele, lauter</em><br><br>
+              (Die Wörter selbst werden dekliniert wie kein-)
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="cheat-callout">
+        <strong>Achtung:</strong><br>
+        1. Folgen zwei Artikelwörter aufeinander, bestimmt der zweite Artikel die Adjektivendung<br>
+        2. Aber: Werden <em>einige, viele, mehrere</em> mit anderen Artikelwörter kombiniert, verhalten sie sich wie Adjektive: <em>unsere vielen Freunde</em>
+      </div>
+      <div class="cheat-footnotes">
+        <div>¹ <em>Solch</em> und <em>manch</em> können sich mit dem indefiniten Artikel verbinden. Dann sind sie ähnlich wie Adjektive: <em>ein solcher guter Wein</em></div>
+        <div>² Die Adjektive nach <em>einige</em> im Plural können in einigen seltenen Fällen wie nach dem definiten Artikel dekliniert werden. Im Singular schwankt die Deklination je nach Form, z.B.: <em>bei einigem guten Willen / gutem Willen</em></div>
+      </div>
+    `;
+
+    function openCheatSheet() {
+      cheatModalOpen = true;
+      if (mode === "genus") {
+        cheatTitle.textContent = "GENUS REGELN";
+        cheatBody.innerHTML = CHEAT_GENUS_HTML;
+      } else {
+        cheatTitle.textContent = "ADJEKTIVDEKLINATION";
+        cheatBody.innerHTML = CHEAT_ADJ_HTML;
+      }
+      cheatModal.classList.add("show");
+      cheatCloseBtn.focus();
+      sfxNext();
+    }
+
+    function closeCheatSheet() {
+      if (!cheatModalOpen) return;
+      cheatModalOpen = false;
+      cheatModal.classList.remove("show");
+      sfxNext();
+    }
+
+    cheatBtn.addEventListener("click", openCheatSheet);
+    cheatCloseBtn.addEventListener("click", closeCheatSheet);
+    cheatModal.addEventListener("click", (e) => {
+      if (e.target === cheatModal) closeCheatSheet();
+    });
+
+    function applyWordFilter(lvl, reload = true) {
+      wordFilter = lvl;
+      localStorage.setItem("de_trainer_word_filter", lvl);
+      if (reload) {
+        if (mode === "sentence") loadRandomSentence();
+        else loadRandomNoun();
+      }
+    }
+
+    settingsBtn.addEventListener("click", () => {
+      sfxNext();
+      openSettingsModal();
+    });
+
+    modalLevelBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfxKey();
+        pendingLevel = btn.dataset.modalLevel;
+        syncModalSelection();
+      });
+    });
+
+    modalModeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfxKey();
+        pendingSentenceMode = btn.dataset.modalMode;
+        syncModalSelection();
+      });
+    });
+
+    settingsOkBtn.addEventListener("click", saveSettingsModal);
+
+    function triggerAnim(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function updateStats() {
+      const total = okCount + errCount;
+      accEl.textContent = (total === 0 ? 100 : Math.round((okCount / total) * 100)) + "%";
+      streakEl.textContent = streak;
+
+      if (streak === 0) {
+        recordBrokenThisStreak = false;
+      }
+
+      let isNewRecord = false;
+      if (streak > bestStreak) {
+        if (bestStreak > 0 && !recordBrokenThisStreak) {
+          isNewRecord = true;
+          recordBrokenThisStreak = true;
+        }
+        bestStreak = streak;
+        localStorage.setItem("de_trainer_best_streak", String(bestStreak));
+      }
+      bestEl.textContent = bestStreak;
+
+      const isMilestone = streak === 3 || streak === 5 || streak === 10;
+      if (isNewRecord || isMilestone) {
+        triggerAnim(streakWrap, "pop");
+        streakToastNum.textContent = String(streak);
+        streakToastLabel.textContent = isNewRecord ? "NEUER REKORD!" : "STREAK!";
+        streakPopupOpen = true;
+        streakToast.classList.add("show");
+        sfxStreakMilestone();
+        if (document.activeElement) document.activeElement.blur();
+        return true;
+      }
+      return false;
+    }
+
+    bestEl.textContent = bestStreak;
+
+    function closeStreakPopup() {
+      if (!streakPopupOpen) return;
+      streakPopupOpen = false;
+      streakToast.classList.remove("show");
+      sfxNext();
+      if (mode === "sentence") loadRandomSentence();
+      else loadRandomNoun();
+    }
+
+    streakCloseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeStreakPopup();
+    });
+    streakToast.addEventListener("click", closeStreakPopup);
+
+    function setMode(nextMode, updateHash = true) {
+      mode = nextMode === "genus" ? "genus" : "sentence";
+      modeSentenceBtn.classList.toggle("active", mode === "sentence");
+      modeGenusBtn.classList.toggle("active", mode === "genus");
+      sentencePanel.classList.toggle("hidden", mode !== "sentence");
+      genusPanel.classList.toggle("hidden", mode !== "genus");
+      if (updateHash) {
+        const targetHash = mode === "genus" ? "#genus" : "#satz";
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
+        }
+      }
+      sfxNext();
+      if (mode === "sentence") {
+        loadRandomSentence();
+      } else {
+        loadRandomNoun();
+      }
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hashMode = window.location.hash.toLowerCase() === "#genus" ? "genus" : "sentence";
+      if (hashMode !== mode) {
+        setMode(hashMode, false);
+      }
+    });
+
+    modeSentenceBtn.addEventListener("click", () => setMode("sentence"));
+    modeGenusBtn.addEventListener("click", () => setMode("genus"));
+
+    // --- Sentence Mode ---
+    const sentenceBox = document.getElementById("sentence-box");
+    const sentenceForm = document.getElementById("sentence-form");
+    const sentenceSubmitBtn = document.getElementById("sentence-submit-btn");
+    const sFeedback = document.getElementById("s-feedback");
+    const sFeedbackMain = document.getElementById("s-feedback-main");
+    const sFeedbackSub = document.getElementById("s-feedback-sub");
+    const quickEndingsEl = document.getElementById("quick-endings");
+
+    const ADJ_QUICK_OPTS = [
+      { label: "-e", val: "e" },
+      { label: "-en", val: "en" },
+      { label: "-er", val: "er" },
+      { label: "-es", val: "es" },
+      { label: "-em", val: "em" },
+    ];
+    const DEF_ART_OPTS = ["der", "die", "das", "den", "dem", "des"].map((v) => ({ label: v, val: v }));
+    const INDEF_ART_OPTS = ["ein", "eine", "einen", "einer", "einem", "eines"].map((v) => ({ label: v, val: v }));
+
+    function renderQuickOptionsForGap(idx) {
+      const inp = gapInputs[idx];
+      let opts = ADJ_QUICK_OPTS;
+      if (inp && inp.dataset.kind === "art") {
+        opts = inp.dataset.artType === "def" ? DEF_ART_OPTS : INDEF_ART_OPTS;
+      }
+      quickEndingsEl.textContent = "";
+      opts.forEach((o) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key-btn";
+        btn.textContent = o.label;
+        btn.addEventListener("click", () => {
+          if (sentenceAnswered || gapInputs.length === 0) return;
+          const target = gapInputs[activeGapIdx] || gapInputs[0];
+          let val = o.val;
+          if (target.dataset.cap === "1" && val.length > 0) {
+            val = val.charAt(0).toUpperCase() + val.slice(1);
+          }
+          target.value = val;
+          sfxKey();
+          if (activeGapIdx + 1 < gapInputs.length) {
+            gapInputs[activeGapIdx + 1].focus();
+          } else {
+            submitSentence();
+          }
+        });
+        quickEndingsEl.appendChild(btn);
+      });
+    }
+
+    let currentSentenceData = null;
+    let sentenceAnswered = false;
+    let gapInputs = [];
+    let activeGapIdx = 0;
+
+    async function loadRandomSentence() {
+      sentenceAnswered = false;
+      sentencePanel.classList.remove("shake");
+      sentenceSubmitBtn.textContent = "PRÜFEN";
+      sFeedback.className = "feedback hidden";
+      sFeedbackMain.textContent = "";
+      sFeedbackSub.textContent = "";
+      sentenceBox.textContent = "...";
+      gapInputs = [];
+      activeGapIdx = 0;
+
+      try {
+        const data = await getRandomSentenceStatic(wordFilter || "all", sentenceMode);
+        currentSentenceData = data;
+        sentenceBox.textContent = "";
+
+        data.segments.forEach((seg, idx) => {
+          sentenceBox.appendChild(document.createTextNode(seg));
+          if (idx < data.gaps.length) {
+            const g = data.gaps[idx];
+            const wrap = document.createElement("span");
+            wrap.className = "gap-wrap";
+
+            if (g.stem) {
+              const stem = document.createElement("span");
+              stem.className = "gap-stem";
+              stem.textContent = g.stem;
+              wrap.appendChild(stem);
+            }
+
+            const inp = document.createElement("input");
+            inp.type = "text";
+            inp.autocomplete = "off";
+            inp.setAttribute("autocorrect", "off");
+            inp.setAttribute("autocapitalize", "off");
+            inp.spellcheck = false;
+            inp.enterKeyHint = idx < data.gaps.length - 1 ? "next" : "done";
+            inp.maxLength = g.kind === "art" ? 5 : 3;
+            const classes = ["gap-input"];
+            if (g.kind === "art") {
+              classes.push("gap-art");
+              const isDef = ["der", "die", "das", "den", "dem", "des"].includes(g.word.toLowerCase());
+              inp.dataset.artType = isDef ? "def" : "indef";
+            }
+            const atSentenceStart = g.start === 0;
+            if (atSentenceStart) {
+              classes.push("gap-cap");
+              inp.dataset.cap = "1";
+            }
+            inp.className = classes.join(" ");
+            inp.dataset.kind = g.kind || "adj";
+            inp.setAttribute(
+              "aria-label",
+              g.kind === "art" ? "Artikel" : `Endung für ${g.stem}`
+            );
+            inp.addEventListener("focus", () => {
+              activeGapIdx = idx;
+              renderQuickOptionsForGap(idx);
+            });
+            inp.addEventListener("keydown", (e) => {
+              if (!sentenceAnswered && e.key === "Enter" && idx < gapInputs.length - 1) {
+                e.preventDefault();
+                gapInputs[idx + 1].focus();
+              }
+            });
+            inp.addEventListener("input", () => {
+              if (atSentenceStart && inp.value.length > 0) {
+                const pos = inp.selectionStart;
+                inp.value = inp.value.charAt(0).toUpperCase() + inp.value.slice(1);
+                if (pos !== null) inp.setSelectionRange(pos, pos);
+              }
+              sfxKey();
+            });
+
+            wrap.appendChild(inp);
+            sentenceBox.appendChild(wrap);
+            gapInputs.push(inp);
+          }
+        });
+
+        if (gapInputs.length > 0) {
+          gapInputs[0].focus();
+          renderQuickOptionsForGap(0);
+        }
+        triggerAnim(sentenceBox, "scan-in");
+      } catch (err) {
+        sFeedback.className = "feedback err";
+        sFeedbackMain.textContent = "LADEFEHLER";
+        sFeedbackSub.textContent = err.message;
+      }
+    }
+
+    async function handleCorrectAnswer(panel, disableInputsFn, loadNextFn) {
+      okCount += 1;
+      streak += 1;
+      sfxOk(streak);
+      const hasMilestone = updateStats();
+      triggerAnim(panel, "ok-flash");
+      if (hasMilestone) {
+        disableInputsFn();
+      } else {
+        await loadNextFn();
+      }
+    }
+
+    async function submitSentence() {
+      if (sentenceAnswered) {
+        sfxNext();
+        await loadRandomSentence();
+        return;
+      }
+
+      const answers = gapInputs.map((i) => i.value.trim().toLowerCase());
+      if (answers.some((a) => a && !/^[a-zäöüß]+$/.test(a))) {
+        sFeedback.className = "feedback warn";
+        sFeedbackMain.textContent = "UNGÜLTIGE EINGABE";
+        sFeedbackSub.textContent = "NUR BUCHSTABEN ERLAUBT (e, en, er, es, em).";
+        const badIdx = answers.findIndex((a) => a && !/^[a-zäöüß]+$/.test(a));
+        if (badIdx >= 0) gapInputs[badIdx].select();
+        sfxWarn();
+        return;
+      }
+
+      const results = currentSentenceData.gaps.map((g, idx) => {
+        const submitted = answers[idx].replace(/^-+/, "");
+        return {
+          expected: g.expected,
+          correct: submitted === "god" || submitted === g.expected,
+        };
+      });
+
+      if (results.every((r) => r.correct)) {
+        await handleCorrectAnswer(
+          sentencePanel,
+          () => gapInputs.forEach((inp) => (inp.disabled = true)),
+          loadRandomSentence
+        );
+        return;
+      }
+
+      sentenceAnswered = true;
+      sentenceSubmitBtn.textContent = "WEITER →";
+      errCount += 1;
+      streak = 0;
+      triggerAnim(sentencePanel, "shake");
+      sfxErr();
+      updateStats();
+
+      results.forEach((r, idx) => {
+        const inp = gapInputs[idx];
+        inp.disabled = true;
+        inp.classList.add(r.correct ? "ok" : "err");
+        if (!r.correct) {
+          inp.value = r.expected;
+        }
+      });
+
+      sFeedback.className = "feedback err";
+      sFeedbackMain.textContent = "✗ " + currentSentenceData.sentence;
+      sFeedbackSub.textContent = "";
+    }
+
+    sentenceForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitSentence();
+    });
+
+    // --- Genus Mode ---
+    const nounEl = document.getElementById("noun");
+    const genusForm = document.getElementById("genus-form");
+    const articleInput = document.getElementById("article-input");
+    const genusSubmitBtn = document.getElementById("genus-submit-btn");
+    const gFeedback = document.getElementById("g-feedback");
+    const gFeedbackMain = document.getElementById("g-feedback-main");
+    const gFeedbackSub = document.getElementById("g-feedback-sub");
+    const genusKeyBtns = document.querySelectorAll(".genus-key");
+
+    let currentWord = "";
+    let currentNounEntry = null;
+    let genusAnswered = false;
+
+    async function loadRandomNoun() {
+      genusAnswered = false;
+      genusPanel.classList.remove("shake");
+      genusSubmitBtn.textContent = "PRÜFEN";
+      articleInput.value = "";
+      articleInput.disabled = false;
+      genusKeyBtns.forEach((b) => (b.disabled = false));
+      gFeedback.className = "feedback hidden";
+      gFeedbackMain.textContent = "";
+      gFeedbackSub.textContent = "";
+      nounEl.textContent = "...";
+
+      try {
+        const entry = await getRandomNounStatic(wordFilter || "all");
+        currentNounEntry = entry;
+        currentWord = entry[0];
+        nounEl.textContent = currentWord;
+        triggerAnim(nounEl, "scan-in");
+        articleInput.focus();
+      } catch (err) {
+        gFeedback.className = "feedback err";
+        gFeedbackMain.textContent = "LADEFEHLER";
+        gFeedbackSub.textContent = err.message;
+      }
+    }
+
+    async function submitArticle(rawArticle) {
+      if (genusAnswered) {
+        sfxNext();
+        await loadRandomNoun();
+        return;
+      }
+
+      const article = rawArticle.trim().toLowerCase();
+      if (article && !["der", "die", "das", "god"].includes(article)) {
+        gFeedback.className = "feedback warn";
+        gFeedbackMain.textContent = "UNGÜLTIGE EINGABE";
+        gFeedbackSub.textContent = "NUR 'der', 'die' ODER 'das' ERLAUBT.";
+        articleInput.select();
+        sfxWarn();
+        return;
+      }
+
+      const validArticles = currentNounEntry[1];
+      const word = currentNounEntry[0];
+      const isCorrect = article === "god" || validArticles.includes(article);
+
+      if (isCorrect) {
+        await handleCorrectAnswer(
+          genusPanel,
+          () => { articleInput.disabled = true; },
+          loadRandomNoun
+        );
+        return;
+      }
+
+      genusAnswered = true;
+      articleInput.disabled = true;
+      genusKeyBtns.forEach((b) => (b.disabled = true));
+      genusSubmitBtn.textContent = "WEITER →";
+      errCount += 1;
+      streak = 0;
+      triggerAnim(genusPanel, "shake");
+      gFeedback.className = "feedback err";
+      gFeedbackMain.textContent = `✗ ${validArticles.join(" / ").toUpperCase()} ${word}`;
+      gFeedbackSub.textContent = "";
+      sfxErr();
+      updateStats();
+    }
+
+    genusForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitArticle(articleInput.value);
+    });
+
+    genusKeyBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const art = btn.dataset.art;
+        articleInput.value = art;
+        submitArticle(art);
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (cheatModalOpen) {
+        if (e.key === "Escape" || e.key === "Enter") {
+          e.preventDefault();
+          closeCheatSheet();
+        }
+        return;
+      }
+      if (settingsModalOpen) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveSettingsModal();
+        }
+        return;
+      }
+      if (streakPopupOpen) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          closeStreakPopup();
+        }
+        return;
+      }
+      if (mode === "sentence") {
+        if (sentenceAnswered && e.key === "Enter") {
+          e.preventDefault();
+          sfxNext();
+          loadRandomSentence();
+        }
+        return;
+      }
+      if (genusAnswered && e.key === "Enter") {
+        e.preventDefault();
+        sfxNext();
+        loadRandomNoun();
+        return;
+      }
+      if (!genusAnswered && ["1", "2", "3"].includes(e.key)) {
+        e.preventDefault();
+        const map = { "1": "der", "2": "die", "3": "das" };
+        articleInput.value = map[e.key];
+        submitArticle(map[e.key]);
+      }
+    });
+
+    if (!window.location.hash) {
+      history.replaceState(null, "", mode === "genus" ? "#genus" : "#satz");
+    }
+    modeSentenceBtn.classList.toggle("active", mode === "sentence");
+    modeGenusBtn.classList.toggle("active", mode === "genus");
+    sentencePanel.classList.toggle("hidden", mode !== "sentence");
+    genusPanel.classList.toggle("hidden", mode !== "genus");
+
+    if (!wordFilter) {
+      openSettingsModal();
+    } else {
+      applyWordFilter(wordFilter, false);
+      if (mode === "genus") loadRandomNoun();
+      else loadRandomSentence();
+    }</script>
