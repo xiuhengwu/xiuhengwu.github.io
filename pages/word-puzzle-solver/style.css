@@ -10,16 +10,16 @@
   --bg-input: #ffffff;
   --bg-tip: #f8fafc;
   --border: #e2e8f0;
-  --border-focus: #4f46e5;
+  --border-focus: #0d9488;
   
   --text-main: #0f172a;
   --text-muted: #64748b;
   --text-light: #94a3b8;
   
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
+  --primary: #0d9488;
+  --primary-hover: #0f766e;
   --primary-text: #ffffff;
-  --primary-subtle: #eef2ff;
+  --primary-subtle: #f0fdfa;
   
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
@@ -48,16 +48,16 @@
     --bg-input: #0f172a;
     --bg-tip: #0f172a;
     --border: #243048;
-    --border-focus: #818cf8;
+    --border-focus: #2dd4bf;
     
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --text-light: #64748b;
     
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
+    --primary: #14b8a6;
+    --primary-hover: #0d9488;
     --primary-text: #ffffff;
-    --primary-subtle: #1e1b4b;
+    --primary-subtle: #134e4a;
     
     --danger-bg: #450a0a;
     --danger-border: #7f1d1d;
@@ -553,6 +553,15 @@ body {
   font-size: 0.8rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
+}
+
+.icon-bulb {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  color: var(--primary);
+  margin-right: 0.35em;
+  flex-shrink: 0;
 }
 
 .help-note {

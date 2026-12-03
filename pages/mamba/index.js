@@ -1,125 +1,82 @@
-function getOperatorsDepths(str, index) {
-	let openCount = 0;
-	for (let i = 0; i < index; i++) {
-		if (str[i] === "(") {
-			openCount++;
-		} else if (str[i] === ")") {
-			openCount--;
-		}
-	}
+const KOBE_IMG_MAP = {
+	a: '<img src="./kobe/2.webp" alt="2">',
+	b: '<img src="./kobe/4.webp" alt="4">',
+	c: '<img src="./kobe/8.webp" alt="8">',
+	d: '<img src="./kobe/24.webp" alt="24">',
+	e: '<img src="./kobe/24.webp" alt="24">'
+};
 
-	return openCount;
+function unwrapParens(node) {
+	while (node && node.isParenthesisNode) {
+		node = node.content;
+	}
+	return node;
 }
 
-function getMaxDepths(str) {
-	let indices = [];
-	let index = str.indexOf("(");
-	let depth;
-	while (index !== -1) {
-		indices.push(index);
-		index = str.indexOf("(", index + 1);
+function getAstVisualDepth(node) {
+	if (!node) return 0;
+	if (node.isParenthesisNode) {
+		return 1 + getAstVisualDepth(node.content);
 	}
-	let max_depths = 0;
-	indices.forEach((index) => {
-		depth = getOperatorsDepths(str, index + 1);
-		if (depth > max_depths) {
-			max_depths = depth;
-		}
-	});
-	return max_depths;
+	if (node.isOperatorNode) {
+		const childDepth = node.args.reduce((max, arg) => Math.max(max, getAstVisualDepth(arg)), 0);
+		return node.fn === "divide" ? 1 + childDepth : childDepth;
+	}
+	return 0;
 }
 
-function replaceAllFractions(str) {
-	let fractions = [];
+function renderAstNode(node) {
+	if (!node) return "";
 
-	function extractFractions(expr) {
-		const fractionRegex = /([a-z\u0370-\u03FF0-9]\/[a-z\u0370-\u03FF0-9]|[a-z\u0370-\u03FF0-9]+|\((?:[^)(]|\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))*\))\/([a-z\u0370-\u03FF0-9]\/[a-z\u0370-\u03FF0-9]|[a-z\u0370-\u03FF0-9]+|\((?:[^)(]|\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))*\))/g;
-		let match;
-		while ((match = fractionRegex.exec(expr)) !== null) { // Recursively extract fractions from the numerator and denominator
-			fractions.push({numerator: match[1], denominator: match[2]});
-			let newFraction = `
-            <div class="frac">
-                <span class="top">
-                    ${
-				extractFractions(match[1])
-			}
-                </span>
-                <span class="symbol">/</span>
-                <span class="bottom">
-                    ${
-				extractFractions(match[2])
-			}
-                </span>
-            </div>
-            `;
-			expr = expr.substring(0, match.index) + newFraction + expr.substring(fractionRegex.lastIndex);
+	if (node.isParenthesisNode) {
+		const inner = renderAstNode(node.content);
+		const depth = Math.min(Math.max(1 + getAstVisualDepth(node.content), 1), 10);
+		return `<div class="bracket s${depth}"></div>${inner}<div class="bracket right s${depth}"></div>`;
+	}
+
+	if (node.isSymbolNode) {
+		return KOBE_IMG_MAP[node.name] || node.name;
+	}
+
+	if (node.isConstantNode) {
+		return String(node.value);
+	}
+
+	if (node.isOperatorNode) {
+		if (node.fn === "divide") {
+			const top = renderAstNode(unwrapParens(node.args[0]));
+			const bottom = renderAstNode(unwrapParens(node.args[1]));
+			return `<div class="frac"><span class="top">${top}</span><span class="symbol">/</span><span class="bottom">${bottom}</span></div>`;
 		}
-		return expr;
+		if (node.fn === "pow") {
+			const base = renderAstNode(node.args[0]);
+			const exp = renderAstNode(unwrapParens(node.args[1]));
+			return `${base}<sup>${exp}</sup>`;
+		}
+		if (node.fn === "unaryMinus") {
+			return `-${renderAstNode(node.args[0])}`;
+		}
+		if (node.fn === "unaryPlus") {
+			return `+${renderAstNode(node.args[0])}`;
+		}
+		const opMap = { add: "+", subtract: "-", multiply: "×" };
+		const op = opMap[node.fn] || node.op;
+		return `${renderAstNode(node.args[0])}${op}${renderAstNode(node.args[1])}`;
 	}
 
-	let newExpr = extractFractions(str);
-	return newExpr;
-}
-
-function replaceAllExponents(str) {
-	const exponentsRegex = /\^([a-z0-9]+|\((?:[^)(]|\((?:[^)(]|\((?:[^)(]|\([^)(]*\))*\))*\))*\))/g;
-	let exponents = [];
-	let match;
-	while ((match = exponentsRegex.exec(str)) !== null) {
-		str = str.replace(match[0], `<sup>${
-			match[1]
-		}</sup>`);
-		exponents.push(match);
-	}
-	// console.log(exponents);
-	return str;
+	return node.toString();
 }
 
 function removeExtraParentheses(str) {
-	function removeExtraParentheses(expression) {
-		let node = math.parse(expression);
-		let simplifiedExpression = node.toString({parenthesis: "auto"});
-		return simplifiedExpression;
-	}
-	str = removeExtraParentheses(str);
-	return str;
-}
-
-function replaceAllBrackets(str, max_depths) {
-	let current_depth = 0;
-	let i = 0;
-	while (str[i]) {
-		if (str[i] == "(") {
-			str = str.slice(0, i) + `<div class="bracket s${
-				max_depths - current_depth
-			}"></div>` + str.slice(i + 1);
-			current_depth++;
-		} else if (str[i] == ")") {
-			current_depth--;
-			str = str.slice(0, i) + `<div class="bracket right s${
-				max_depths - current_depth
-			}"></div>` + str.slice(i + 1);
-		}
-		i++;
-	}
-	return str;
+	return math.parse(str).toString({ parenthesis: "auto" });
 }
 
 function render(source, result_elem) {
-	function clamp(value, min, max) {
-		return Math.min(Math.max(value, min), max);
-	}
-
-	let max_depths = getMaxDepths(source);
-	source = replaceAllFractions(source);
-	source = replaceAllExponents(source);
-	source = source.replaceAll("*", "×");
-	source = replaceAllBrackets(source, max_depths);
-	source = source.replaceAll(/\b(a)\b/g, '<img src="./kobe/2.webp">').replaceAll(/\b(b)\b/g, '<img src="./kobe/4.webp">').replaceAll(/\b(c)\b/g, '<img src="./kobe/8.webp">').replaceAll(/\b(d)\b/g, '<img src="./kobe/24.webp">').replaceAll(/\b(e)\b/g, '<img src="./kobe/24.webp">');
-	result_elem.style.setProperty("--f-size", `${
-		clamp(max_depths * 1, 2, 5)
-	}rem`);
-	return source;
+	const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+	const ast = math.parse(source);
+	const maxDepth = getAstVisualDepth(ast);
+	result_elem.style.setProperty("--f-size", `${clamp(Math.max(maxDepth, 2), 2, 5)}rem`);
+	return renderAstNode(ast);
 }
 
 function copyExpressionToClickBoard(simplified_expr) {
