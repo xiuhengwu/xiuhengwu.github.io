@@ -1,0 +1,58 @@
+---js
+const eleventyNavigation = {
+	key: "Home",
+	order: 1
+};
+
+const numberOfLatestPostsToShow = 3;
+const showLanguageBar = true;
+---
+{%- set pinnedTools = [] %}
+{%- for tool in tools %}
+	{%- if tool.pinned %}
+		{%- set pinnedTools = (pinnedTools.push(tool), pinnedTools) %}
+	{%- endif %}
+{%- endfor %}
+{%- if pinnedTools.length %}
+<h1 data-i18n="pinnedTools">Pinned Tools</h1>
+<ol class="postlist">
+{%- for tool in pinnedTools %}
+	<li class="postlist-item">
+		<a href="{{ tool.url }}" class="postlist-link">{{ tool.title }}</a>
+		{%- if tool.date or tool.description %}
+		<div class="postlist-meta">
+			{%- if tool.date %}
+			<time class="postlist-date" datetime="{{ tool.date | htmlDateString }}">{{ tool.date | readableDate("LLLL yyyy") }}</time>
+			{%- endif %}
+			{%- if tool.description %}
+			<span class="postlist-date">{{ tool.description }}</span>
+			{%- endif %}
+		</div>
+		{%- endif %}
+	</li>
+{%- endfor %}
+</ol>
+<hr class="section-divider">
+{%- endif %}
+
+{% set postsCount = collections.posts | length %}
+{% set latestPostsCount = postsCount | min(numberOfLatestPostsToShow) %}
+<h1 data-i18n="latestPosts" data-i18n-count="{{ latestPostsCount }}">Latest {{ latestPostsCount }} Post{% if latestPostsCount != 1 %}s{% endif %}</h1>
+
+{% set postslist = collections.posts | head(-1 * numberOfLatestPostsToShow) %}
+{% set postslistCounter = postsCount %}
+{% include "postslist.njk" %}
+
+{% set morePosts = postsCount - numberOfLatestPostsToShow %}
+{% if morePosts > 0 %}
+<p><span data-i18n="morePosts" data-i18n-count="{{ morePosts }}">{{ morePosts }} more post{% if morePosts != 1 %}s{% endif %} can be found in </span><a href="articles.njk" data-i18n="archiveLink">articles</a>.</p>
+{% endif %}
+
+{# List every content page in the project #}
+{#
+<ul>
+	{%- for entry in collections.all %}
+	<li><a href="{{ entry.url }}"><code>{{ entry.url }}</code></a></li>
+	{%- endfor %}
+</ul>
+#}

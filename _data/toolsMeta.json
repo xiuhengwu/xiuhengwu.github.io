@@ -1,0 +1,44 @@
+{
+	"de-trainer": {
+		"title": "DE-TRAINER",
+		"date": "2026-11-27",
+		"description": "",
+		"pinned": true
+	},
+	"deutsche-aussprache-tabelle": {
+		"title": "Deutsche Aussprache Tabelle",
+		"date": "2023-09-09",
+		"description": "",
+		"pinned": false
+	},
+	"html5-flashcard-sets": {
+		"title": "HTML5 Flashcard (Beta)",
+		"date": "2024-02-05",
+		"description": "",
+		"pinned": false
+	},
+	"mamba": {
+		"title": "曼巴数分解器",
+		"date": "2024-08-05",
+		"description": "",
+		"pinned": true
+	},
+	"probability-calculator": {
+		"title": "Probability Calculator",
+		"date": "",
+		"description": "",
+		"pinned": false
+	},
+	"word-puzzle-solver": {
+		"title": "Worträtsel-Löser",
+		"date": "",
+		"description": "",
+		"pinned": true
+	},
+	"zerowait": {
+		"title": "ZeroWait – Messmodus",
+		"date": "2026-12-02",
+		"description": "",
+		"pinned": false
+	}
+}

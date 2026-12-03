@@ -124,82 +124,28 @@ function render(source, result_elem) {
 
 function copyExpressionToClickBoard(simplified_expr) {
 	if (!navigator.clipboard) {
-		document.querySelector("button.copy > .text-content").innerText = language_pack["clipboard_err_1"][current_lan];
+		document.querySelector("button.copy > .text-content").innerText = "孩子，你的浏览器不支持Clipboard API";
+		return;
 	}
 	if (simplified_expr) {
 		navigator.clipboard.writeText(simplified_expr.replaceAll("a", 2).replaceAll("b", 4).replaceAll("c", 8).replaceAll("d", 24).replaceAll("e", 24).replaceAll("^", "**")).then(() => {
-			document.querySelector("button.copy > .text-content").innerText = language_pack["clipboard_success"][current_lan];
-		}).catch((err) => {
-			document.querySelector("button.copy > .text-content").innerText = language_pack["clipboard_err_2"][current_lan];
+			document.querySelector("button.copy > .text-content").innerText = "已复制";
+		}).catch(() => {
+			document.querySelector("button.copy > .text-content").innerText = "Man！无法访问剪贴板！";
 		});
 	}
 }
 
-var current_lan = ["zh", "de"].includes(navigator.language) ? navigator.language : "de";
-var i18n;
-const language_pack = {
-	clipboard_err_1: {
-		zh: "孩子，你的浏览器不支持Clipboard API",
-		de: "Ihr Browser unterstützt die Clipboard-API nicht."
-	},
-	clipboard_err_2: {
-		zh: "Man！无法访问剪贴板！",
-		de: "Zugriff auf die Clipboard nicht möglich!"
-	},
-	clipboard_success: {
-		zh: "已复制",
-		de: "Kopiert"
-	},
-	invalid_input_warn: {
-		zh: "请输入一个整数！",
-		de: "Bitte geben Sie eine ganze Zahl ein!"
-	},
-	copy: {
-		zh: "复制曼巴表达式",
-		de: "Mamba-Ausdruck Kopieren"
-	},
-	prepared: {
-		zh: "孩子，你可以开始输入了",
-		de: "Sie können jetzt ein Zahl eingeben"
-	}
-};
-
-document.addEventListener("DOMContentLoaded", (event) => {
-	i18n = domI18n({
-		selector: "[data-translatable]",
-		languages: [
-			"zh", "de"
-		],
-		defaultLanguage: current_lan,
-		enableLog: false
-	});
-	document.querySelector(".language-selector").value = current_lan;
+document.addEventListener("DOMContentLoaded", () => {
 	var simplified_expr;
 	var result_elem = document.querySelector(".result");
-
-	document.querySelectorAll("button").forEach((elem) => {
-		elem.addEventListener("mousedown", (e) => {
-			let x = e.offsetX;
-			let y = e.offsetY;
-			let ripples = document.createElement("span");
-			ripples.className = "ripples";
-			ripples.style.left = x + "px";
-			ripples.style.top = y + "px";
-			elem.appendChild(ripples);
-			setTimeout(() => {
-				ripples.remove();
-			}, 700);
-		});
-	});
 
 	document.querySelector("#go").addEventListener("click", function () {
 		let input_value = document.querySelector("#num-input").value;
 		if (input_value == "" || input_value.includes(".")) {
 			result_elem.innerHTML = `
             <h2 style="margin: 0">Man!</h2><br>
-            <p>${
-				language_pack["invalid_input_warn"][current_lan]
-			}</p>
+            <p>请输入一个整数！</p>
             `;
 			return;
 		}
@@ -230,7 +176,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
 			alert("Unknown Error!");
 		}
 		setTimeout(() => {
-			this.querySelector(".text-content").innerText = language_pack["copy"][current_lan];
+			this.querySelector(".text-content").innerText = "复制曼巴表达式";
 		}, 1500);
 	
 });
@@ -255,6 +201,4 @@ document.querySelector(".about").addEventListener("click", function () {
 	document.querySelector(".overlay").style.display = "flex";
 });
 
-result_elem.innerHTML = `<p class="info">${
-	language_pack["prepared"][current_lan]
-}</p>`;});
+result_elem.innerHTML = `<p class="info">孩子，你可以开始输入了</p>`;});

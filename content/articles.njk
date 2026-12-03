@@ -1,0 +1,41 @@
+---js
+const eleventyNavigation = {
+	key: "Articles",
+	order: 2
+};
+const showLanguageBar = true;
+---
+<h1 data-i18n="archiveTitle">Articles</h1>
+
+<div class="archive-controls">
+	<input type="search" id="archive-search" class="archive-search" placeholder="Search by title..." data-i18n-placeholder="searchPlaceholder" aria-label="Search posts by title">
+</div>
+
+{% set postslist = collections.posts %}
+{% include "postslist.njk" %}
+
+<p id="archive-empty" class="archive-empty" data-i18n="archiveEmpty" hidden>No matching posts found.</p>
+
+<script eleventy:ignore>
+(function () {
+	const searchInput = document.getElementById("archive-search");
+	const items = document.querySelectorAll(".postlist-item");
+	const emptyMessage = document.getElementById("archive-empty");
+
+	function applyFilter() {
+		const query = searchInput.value.trim().toLowerCase();
+		let visibleCount = 0;
+
+		items.forEach((item) => {
+			const title = item.dataset.title || "";
+			const visible = !query || title.includes(query);
+			item.style.display = visible ? "" : "none";
+			if (visible) visibleCount++;
+		});
+
+		emptyMessage.hidden = visibleCount > 0;
+	}
+
+	searchInput.addEventListener("input", applyFilter);
+})();
+</script>

@@ -1,0 +1,24 @@
+---js
+const eleventyNavigation = {
+	key: "Tools",
+	order: 3
+};
+const showLanguageBar = true;
+---
+<h1 data-i18n="toolsTitle">Tools</h1>
+
+<ol class="postlist">
+{%- for tool in tools %}
+	<li class="postlist-item">
+		<a href="{{ tool.url }}" class="postlist-link">{{ tool.title }}</a>
+		<div class="postlist-meta">
+			{%- if tool.date %}
+			<time class="postlist-date" datetime="{{ tool.date | htmlDateString }}">{{ tool.date | readableDate("LLLL yyyy") }}</time>
+			{%- endif %}
+			{%- if tool.description %}
+			<span class="postlist-date">{{ tool.description }}</span>
+			{%- endif %}
+		</div>
+	</li>
+{%- endfor %}
+</ol>
