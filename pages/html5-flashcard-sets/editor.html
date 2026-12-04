@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+	<header>
+		<meta http-equiv="content-type" content="text/html;charset=utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.2, maximum-scale=5.0, user-scalable=yes">
+		<title>HTML5 Flashcard (Beta) - Editor</title>
+		<link href="./css/editor.css" rel="stylesheet" type="text/css"/>
+	</header>
+	<body>
+		<h1 style="text-align: center;cursor: pointer;" onclick="location.href = 'index.html'">HTML5 Flashcard (Beta)</h1>
+		<div class="editor">
+			<div class="editor-header">
+				<p class="set-name">Title</p>
+				<button class="button-save" style="background-image: url(imgs/icon/file-save.svg);" onclick="Save()">&#8195; Save</button>
+			</div>
+			<textarea id="content" class="editor-content" contenteditable="true" 
+				placeholder="Tips: Using line breaks to separate different cards, `*` to separate front and back&#10;&#10;For example:&#10;card1-front*card1-back&#10;card2-front*card2-back"></textarea>
+		</div>
+	<script data-tool-home-btn>(function(){var h=document.createElement("div");var s=h.attachShadow({mode:"open"});s.innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>';document.body.appendChild(h);})();</script></body>
+	<script type="text/javascript" src="./js/editor.js"></script>
+</html>

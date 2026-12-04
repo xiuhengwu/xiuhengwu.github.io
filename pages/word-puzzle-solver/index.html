@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worträtsel-Löser</title>
+  <meta name="description" content="Minimalistischer und schneller Worträtsel-Löser für Buchstabenraster." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="logo">Worträtsel-Löser</h1>
+      <div class="options-bar">
+        <label class="checkbox-label" for="includeDiagonal">
+          <input type="checkbox" id="includeDiagonal" />
+          <span class="checkbox-custom"></span>
+          <span>Diagonale Suche einschließen</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="layout">
+      <!-- Left Column: Input Form -->
+      <section class="card input-section">
+        <h2 class="card-title">Eingaben</h2>
+
+        <!-- Error Message -->
+        <div id="errorBanner" class="alert-error hidden" role="alert"></div>
+
+        <!-- Grid Input -->
+        <div class="field">
+          <label for="gridInput" class="field-label">
+            Buchstabenraster
+            <span class="field-help">Buchstaben mit Leerzeichen trennen, jede Zeile in eine neue Zeile.</span>
+          </label>
+          <textarea id="gridInput" class="textarea font-mono" rows="6" placeholder="J E S U S J O E L B H I O B T U M N
+O H R E C D A V I D L Ö N F S F A A
+N O R E D M O S E Ö H O S E A S T H
+A J A K O B U S U S F L U N C T E M"></textarea>
+
+          <!-- AI Helper for Grid -->
+          <details class="tip-box">
+            <summary class="tip-summary">
+              <span><svg class="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>KI-Prompt zum Extrahieren des Rasters</span>
+            </summary>
+            <div class="tip-body">
+              <div class="tip-actions">
+                <span class="tip-caption">Prompt für ChatGPT / Claude / Gemini:</span>
+                <button type="button" class="btn-copy" data-copy-target="gridPromptText">Kopieren</button>
+              </div>
+              <pre id="gridPromptText" class="code-block">Im folgenden Bild findest du ein Worträtsel. Deine Aufgabe besteht darin, ausschließlich den Text des Worträtsels zu extrahieren. Achte darauf, dass die Buchstaben innerhalb derselben Zeile jeweils durch ein Leerzeichen getrennt sind. Gib das Ergebnis in einem Codeblock im folgenden Format zurück:
+```
+J E S U S J O E L B H I O B T U M N
+O H R E C D A V I D L Ö N F S F A A
+N O R E D M O S E Ö H O S E A S T H
+```</pre>
+            </div>
+          </details>
+        </div>
+
+        <!-- Words Input -->
+        <div class="field">
+          <label for="wordsInput" class="field-label">
+            Zu suchende Wörter
+            <span class="field-help">Wörter getrennt durch Kommas oder Zeilenumbrüche eingeben.</span>
+          </label>
+          <textarea id="wordsInput" class="textarea" rows="4" placeholder="JESUS, JOEL, DAVID, MOSE, HOSEA, JAKOBUS"></textarea>
+
+          <!-- AI Helper for Words -->
+          <details class="tip-box">
+            <summary class="tip-summary">
+              <span><svg class="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>KI-Prompt zum Extrahieren der Wörter</span>
+            </summary>
+            <div class="tip-body">
+              <div class="tip-actions">
+                <span class="tip-caption">Prompt für Suchwörter:</span>
+                <button type="button" class="btn-copy" data-copy-target="wordsPromptText">Kopieren</button>
+              </div>
+              <pre id="wordsPromptText" class="code-block">Im folgenden Bild findest du alle Wörter, die im Worträtsel gesucht werden müssen. Gib mir am Ende alle gesuchten Wörter in einem Codeblock aus, getrennt durch Kommas. Verwende dabei folgendes Format:
+```
+JESUS, JOEL, DAVID, MOSE, HOSEA, JAKOBUS
+```</pre>
+            </div>
+          </details>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="btn-row">
+          <button id="btnSolve" class="btn btn-primary">Starten</button>
+          <button id="btnClear" class="btn btn-ghost">Zurücksetzen</button>
+        </div>
+      </section>
+
+      <!-- Right Column: Results Section -->
+      <section class="results-section">
+        <!-- Result Grid Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ergebnisraster</h2>
+            <span id="gridDimensions" class="badge hidden"></span>
+          </div>
+          <div id="gridContainer" class="grid-scroll">
+            <div class="empty-state">Das Ergebnisraster wird hier angezeigt, sobald Sie die Suche starten.</div>
+          </div>
+        </div>
+
+        <!-- Found Words Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Gefundene Wörter</h2>
+            <span id="foundCountBadge" class="badge badge-primary hidden">0</span>
+          </div>
+          <div id="foundWordsContainer">
+            <div class="empty-state">Die Treffer werden hier aufgelistet.</div>
+          </div>
+        </div>
+
+        <!-- Not Found Words Card -->
+        <div id="notFoundCard" class="card hidden">
+          <div class="card-header">
+            <h2 class="card-title text-warning">Nicht gefundene Wörter</h2>
+            <span id="notFoundCountBadge" class="badge badge-warning">0</span>
+          </div>
+          <div id="notFoundWordsContainer"></div>
+          <p class="help-note"><svg class="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>Automatische Normalisierung: ä→ae, ö→oe, ü→ue, ß→ss.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+<script data-tool-home-btn>(function(){var h=document.createElement("div");var s=h.attachShadow({mode:"open"});s.innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>';document.body.appendChild(h);})();</script></body>
+</html>
