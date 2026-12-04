@@ -4,7 +4,7 @@
 	"description": "A starter repository for a blog web site using the Eleventy site generator.",
 	"type": "module",
 	"scripts": {
-		"build": "npx @11ty/eleventy && node scripts/minify.mjs && node scripts/generate-pdfs.mjs && node scripts/check-metadata.mjs",
+		"build": "node -e \"require('fs').rmSync('_site',{recursive:true,force:true})\" && npx @11ty/eleventy && node scripts/minify.mjs && node scripts/generate-pdfs.mjs && node scripts/check-metadata.mjs",
 		"deploy": "npm run build && gh-pages -d _site --dotfiles && node scripts/deploy.mjs",
 		"build-nocolor": "cross-env NODE_DISABLE_COLORS=1 npx @11ty/eleventy",
 		"build-ghpages": "npx @11ty/eleventy --pathprefix=/eleventy-base-blog/",

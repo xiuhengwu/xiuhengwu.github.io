@@ -288,6 +288,12 @@ border: 4px solid #000;
     color: #fff;
 }
 
+.touch-btn svg,
+#close-overview svg {
+    display: block;
+    pointer-events: none;
+}
+
 @media (hover: none) and (pointer: coarse) {
     #touch-controls {
         display: flex;

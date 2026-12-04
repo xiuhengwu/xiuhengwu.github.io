@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeOverviewBtn.id = "close-overview";
     closeOverviewBtn.type = "button";
     closeOverviewBtn.setAttribute("aria-label", "Übersicht schließen");
-    closeOverviewBtn.innerText = "✕";
+    closeOverviewBtn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>`;
     closeOverviewBtn.addEventListener("click", () => closeOverview());
     overviewPanel.appendChild(closeOverviewBtn);
 
@@ -118,7 +118,6 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Vollbild umschalten</span></div>
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Hilfe</span></div>
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>Tippen</kbd> / <kbd>Wischen</kbd></span><span>Rechts/Links: Weiter/Zurück</span></div>
-    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Wischen ↑</kbd></span><span>Übersicht öffnen</span></div>
     <button id="close-dialog">Verstanden</button>
     `;
     document.body.appendChild(dialog);
@@ -142,24 +141,48 @@ document.addEventListener("DOMContentLoaded", () => {
     touchControls.id = "touch-controls";
 
     const touchButtons = [
-        { label: "⏮", title: "Vorherige Szene", action: () => prevScene() },
-        { label: "◀", title: "Vorherige Folie", action: () => prevSlide() },
-        { label: "☰", title: "Übersicht", action: () => openOverview() },
-        { label: "▶", title: "Nächste Folie", action: () => advancePresentation() },
-        { label: "⏭", title: "Nächste Szene", action: () => nextScene() }
+        {
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="4" y="5" width="2.5" height="14"/><polygon points="19,5 9,12 19,19"/></svg>`,
+            title: "Vorherige Szene",
+            action: () => prevScene()
+        },
+        {
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="16,5 6,12 16,19"/></svg>`,
+            title: "Vorherige Folie",
+            action: () => prevSlide()
+        },
+        {
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="8" height="7"/><rect x="13" y="4" width="8" height="7"/><rect x="3" y="13" width="8" height="7"/><rect x="13" y="13" width="8" height="7"/></svg>`,
+            title: "Übersicht",
+            action: () => openOverview()
+        },
+        {
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="8,5 18,12 8,19"/></svg>`,
+            title: "Nächste Folie",
+            action: () => advancePresentation()
+        },
+        {
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="5,5 15,12 5,19"/><rect x="17.5" y="5" width="2.5" height="14"/></svg>`,
+            title: "Nächste Szene",
+            action: () => nextScene()
+        }
     ];
 
     if (document.documentElement.requestFullscreen) {
-        touchButtons.push({ label: "⛶", title: "Vollbild", action: () => toggleFullscreen() });
+        touchButtons.push({
+            icon: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><polyline points="4 9 4 4 9 4"/><polyline points="15 4 20 4 20 9"/><polyline points="20 15 20 20 15 20"/><polyline points="9 20 4 20 4 15"/></svg>`,
+            title: "Vollbild",
+            action: () => toggleFullscreen()
+        });
     }
 
-    touchButtons.forEach(({ label, title, action }) => {
+    touchButtons.forEach(({ icon, title, action }) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "touch-btn";
         btn.setAttribute("aria-label", title);
         btn.title = title;
-        btn.innerText = label;
+        btn.innerHTML = icon;
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (isDialogOpen || isOverviewActive) return;
@@ -423,9 +446,6 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 prevSlide();
             }
-            handled = true;
-        } else if (dy < -SWIPE_THRESHOLD && Math.abs(dy) > Math.abs(dx) * 1.2) {
-            openOverview();
             handled = true;
         } else if (Math.hypot(dx, dy) < TAP_MAX_MOVE && dt < TAP_MAX_DURATION) {
             if (needsManualPlay || touchEndX >= window.innerWidth * 0.3) {
