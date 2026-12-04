@@ -1,0 +1,8 @@
+{
+  "name": "ZeroWait Messmodus",
+  "short_name": "ZeroWait",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111"
+}
