@@ -32,7 +32,7 @@
 		{#- Render the CSS bundle using inlined CSS (for the fastest site performance in production) #}
 		<style>{% getBundle "css" %}</style>
 	</head>
-	<body>
+	<body{% if isArticle %} class="has-article"{% endif %}>
 		<a href="#main" id="skip-link" class="visually-hidden">Skip to main content</a>
 
 		<header>

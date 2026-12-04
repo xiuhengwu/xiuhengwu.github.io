@@ -85,7 +85,7 @@ function copyExpressionToClickBoard(simplified_expr) {
 		return;
 	}
 	if (simplified_expr) {
-		navigator.clipboard.writeText(simplified_expr.replaceAll("a", 2).replaceAll("b", 4).replaceAll("c", 8).replaceAll("d", 24).replaceAll("e", 24).replaceAll("^", "**")).then(() => {
+		navigator.clipboard.writeText(simplified_expr.replace(/a/g,2).replace(/b/g,4).replace(/c/g,8).replace(/d/g,24).replace(/e/g,24).replace(/\^/g,"**")).then(() => {
 			document.querySelector("button.copy > .text-content").innerText = "已复制";
 		}).catch(() => {
 			document.querySelector("button.copy > .text-content").innerText = "Man！无法访问剪贴板！";
@@ -112,7 +112,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			document.querySelector(".warning").style.display = "none";
 		}
 		let expr = mamba(input_value);
-		console.log(expr.replaceAll("a", 2).replaceAll("b", 4).replaceAll("c", 8).replaceAll("d", 24).replaceAll("e", 24).replaceAll("^", "**"));
+		console.log(expr.replace(/a/g,2).replace(/b/g,4).replace(/c/g,8).replace(/d/g,24).replace(/e/g,24).replace(/\^/g,"**"));
 		simplified_expr = math.simplify(expr).toString();
 		let unsolved_numbers = simplified_expr.match(/(?<!\^)\d+/g);
 		if (unsolved_numbers) {
@@ -121,8 +121,8 @@ document.addEventListener("DOMContentLoaded", () => {
 			});
 		}
 		simplified_expr = removeExtraParentheses(simplified_expr);
-		simplified_expr = simplified_expr.replaceAll(" ", "");
-		console.log(simplified_expr.replaceAll("a", 2).replaceAll("b", 4).replaceAll("c", 8).replaceAll("d", 24).replaceAll("e", 24).replaceAll("^", "**"));
+		simplified_expr = simplified_expr.replace(/ /g, "");
+		console.log(simplified_expr.replace(/a/g,2).replace(/b/g,4).replace(/c/g,8).replace(/d/g,24).replace(/e/g,24).replace(/\^/g,"**"));
 		result_elem.innerHTML = render(simplified_expr, result_elem);
 	});
 

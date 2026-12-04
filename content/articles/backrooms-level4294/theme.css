@@ -83,7 +83,7 @@ h4 {
 	content: "";
 	background-image: url('./assets/tiles.webp');
 	opacity: 0.15;
-	inset: 0;
+	top: 0; right: 0; bottom: 0; left: 0;
 	position: absolute;
 	z-index: -1;
 }
@@ -287,7 +287,7 @@ code {
 	content: "";
 	background: url('./assets/human-hydrant.webp') center / auto 95% no-repeat;
 	opacity: 0.9;
-	inset: 0;
+	top: 0; right: 0; bottom: 0; left: 0;
 	position: absolute;
 	z-index: -1;
 }
@@ -306,7 +306,7 @@ code {
 	content: "";
 	background: var(--logo-image) center / 70% no-repeat;
 	opacity: 0.4;
-	inset: 0;
+	top: 0; right: 0; bottom: 0; left: 0;
 	position: absolute;
 	z-index: 1;
 }

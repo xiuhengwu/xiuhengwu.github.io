@@ -1,5 +1,6 @@
 ---
 layout: layouts/base.njk
+isArticle: true
 ---
 {# Only include the syntax highlighter CSS and heading-anchors/lazy-img JS on article pages #}
 <style>{% include "node_modules/prismjs/themes/prism-okaidia.css" %}</style>
@@ -26,9 +27,9 @@ layout: layouts/base.njk
 			{{ content | safe }}
 		</div>
 
-		<dialog id="img-lightbox" class="img-lightbox" aria-label="Image preview">
+		<div id="img-lightbox" class="img-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
 			<img id="img-lightbox-target" src="" alt="">
-		</dialog>
+		</div>
 
 		{%- if collections.posts %}
 		{%- set previousPost = collections.posts | getPreviousCollectionItem %}
@@ -235,13 +236,18 @@ layout: layouts/base.njk
 		applyTransform();
 	}
 
+	function closeLightbox() {
+		dialog.hidden = true;
+		resetZoom();
+	}
+
 	contentEl.addEventListener("click", (e) => {
 		const img = e.target.closest("img");
 		if (!img || e.target.closest("a")) return;
 		resetZoom();
 		target.src = img.dataset.src || img.currentSrc || img.src;
 		target.alt = img.alt || "";
-		dialog.showModal();
+		dialog.hidden = false;
 	});
 
 	dialog.addEventListener("wheel", (e) => {
@@ -321,10 +327,14 @@ layout: layouts/base.njk
 			return;
 		}
 		if (e.target === dialog || e.target === target) {
-			dialog.close();
+			closeLightbox();
 		}
 	});
 
-	dialog.addEventListener("close", resetZoom);
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && !dialog.hidden) {
+			closeLightbox();
+		}
+	});
 })();
 </script>
