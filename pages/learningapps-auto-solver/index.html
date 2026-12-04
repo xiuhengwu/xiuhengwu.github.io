@@ -1,1 +1,414 @@
-<!doctype html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LearningApps Auto-Solver</title><style>:root{color-scheme:dark light;--bg:#111;--border:#555;--text:#eee;--muted:#999;--accent:#58a6ff}@media (prefers-color-scheme:light){:root{--bg:#fff;--border:#ccc;--text:#111;--muted:#666;--accent:#0969da}}*{box-sizing:border-box}body{margin:0;padding:24px 16px;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.container{max-width:720px;margin:0 auto;display:grid;gap:16px}h1{margin:0;font-size:1.25rem}.disclaimer{margin:8px 0 0;padding-left:10px;border-left:2px solid var(--border);font-size:12px;color:var(--muted)}.card,.log-panel{border:1px solid var(--border);padding:14px;display:grid;gap:12px}.row{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px}@media (max-width:560px){.row{grid-template-columns:1fr}}.field{display:grid;gap:4px}.log-header,label,summary{font-size:12px;color:var(--muted)}button,input,select{font:inherit;color:inherit;background:0 0;border:1px solid var(--border);border-radius:0;padding:7px 9px;-webkit-appearance:none;appearance:none}select{padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M2.5 4.5 6 8l3.5-3.5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}select option{background:var(--bg);color:var(--text)}input,select{width:100%}input:focus,select:focus{outline:0;border-color:var(--accent)}.range-row{display:grid;grid-template-columns:1fr auto auto 1fr auto;align-items:center;gap:6px}.unit-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.unit{font-size:12px;color:var(--muted)}[hidden]{display:none!important}.actions{display:flex;gap:8px}button{cursor:pointer}button[type=submit]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}#log-content{margin:0;min-height:200px;max-height:400px;overflow-y:auto;color:var(--accent);font:12px/1.5 inherit;white-space:pre-wrap;word-break:break-word}</style></head><body><main class="container"><header class="header"><h1>LearningApps Auto-Solver</h1><p class="disclaimer">DIE NUTZUNG ERFOLGT AUF EIGENE VERANTWORTUNG!</p></header><form id="solver-form" class="card"><div class="field"><label for="url-input">URL</label> <input id="url-input" placeholder="https://learningapps.org/watch?v=..." required></div><div class="field"><label for="username-input">Benutzername</label> <input id="username-input" placeholder="z. B. Max Mustermann" required></div><div class="row"><div class="field"><label for="time-mode">Gemeldete Bearbeitungszeit pro Aufgabe</label> <select id="time-mode"><option value="random" selected="selected">Zufall</option><option value="fixed">Feste Zeit</option></select></div><div class="field" id="random-time-group"><div class="range-row"><input id="time-min" type="number" min="1" max="3600" value="60" aria-label="Minimale Bearbeitungszeit in Sekunden" required> <span class="unit">s</span> <span>–</span> <input id="time-max" type="number" min="1" max="3600" value="180" aria-label="Maximale Bearbeitungszeit in Sekunden" required> <span class="unit">s</span></div></div><div class="field" id="fixed-time-group" hidden><div class="unit-row"><input id="time-input" type="number" min="1" max="3600" value="120" aria-label="Feste Bearbeitungszeit in Sekunden"> <span class="unit">s</span></div></div></div><details class="advanced"><summary>Optionale Cookie-Angabe</summary><div class="field"><label for="cookie-input">Cookie-Header</label> <input id="cookie-input" placeholder="PHPSESSID=..."></div></details><div class="actions"><button id="run-btn" type="submit">Auto Solve</button> <button id="clear-btn" type="button" class="secondary">Log leeren</button></div></form><section class="log-panel" aria-live="polite"><div class="log-header">Ausführungs-Log</div><pre id="log-content"></pre></section></main><script>const API_BASE="https://learningapps-automation.wuxiuheng79.workers.dev",form=document.getElementById("solver-form"),urlInput=document.getElementById("url-input"),userNameInput=document.getElementById("username-input"),timeModeSelect=document.getElementById("time-mode"),randomTimeGroup=document.getElementById("random-time-group"),fixedTimeGroup=document.getElementById("fixed-time-group"),timeMinInput=document.getElementById("time-min"),timeMaxInput=document.getElementById("time-max"),timeInput=document.getElementById("time-input"),cookieInput=document.getElementById("cookie-input"),runBtn=document.getElementById("run-btn"),clearBtn=document.getElementById("clear-btn"),logContent=document.getElementById("log-content"),USERNAME_STORAGE_KEY="learningapps_username",savedUserName=localStorage.getItem(USERNAME_STORAGE_KEY);function updateTimeModeUI(){const e="random"===timeModeSelect.value;randomTimeGroup.hidden=!e,fixedTimeGroup.hidden=e,timeMinInput.required=e,timeMaxInput.required=e,timeInput.required=!e}function getTimeForCard(){if("fixed"===timeModeSelect.value)return Number(timeInput.value)||120;const e=Number(timeMinInput.value)||60,t=Number(timeMaxInput.value)||180,n=Math.min(e,t),o=Math.max(e,t);return Math.floor(Math.random()*(o-n+1))+n}function appendLog(e){logContent.textContent+=`${e}\n`,logContent.scrollTop=logContent.scrollHeight}savedUserName&&(userNameInput.value=savedUserName),userNameInput.addEventListener("input",()=>{localStorage.setItem(USERNAME_STORAGE_KEY,userNameInput.value.trim())}),timeModeSelect.addEventListener("change",updateTimeModeUI),updateTimeModeUI(),clearBtn.addEventListener("click",()=>{logContent.textContent=""}),form.addEventListener("submit",async e=>{e.preventDefault();const t=urlInput.value.trim(),n=userNameInput.value.trim(),o=cookieInput.value.trim();if(t&&n){runBtn.disabled=!0,appendLog(`[INFO] Starting batch process at ${(new Date).toLocaleTimeString()}...`);try{const e=await fetch(`${API_BASE}/api/cards`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({urlOrId:t,cookie:o})}),a=await e.json();if(!e.ok)return void appendLog(`[ERROR] ${a.error||"Karten konnten nicht geladen werden."}`);const{collectionId:i,guids:r}=a;appendLog(`[INFO] Found ${r.length} cards for collection ${i}.`);for(let e=0;e<r.length;e++){const t=r[e],a=getTimeForCard(),d=await fetch(`${API_BASE}/api/solve`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({collectionId:i,guid:t,userName:n,time:a,cookie:o})}),m=await d.json();d.ok?appendLog(`[PROCESSING] CARD ${e+1} / ${r.length}\nBASE_ID: ${i} | GUID: ${t} | TIME: ${a}s\nRESPONSE_0: ${m.data0}\nRESPONSE_1: ${m.data1}\nRESPONSE_2: ${m.data2}\n--------------------------------------------------`):appendLog(`[ERROR] CARD ${e+1} / ${r.length} (${t}): ${m.error||"Unbekannter Fehler"}`),e<r.length-1&&await new Promise(e=>setTimeout(e,500))}appendLog(`[SUCCESS] All ${r.length} cards processed.`),alert("Fertig! Bitte die LearningApps Seite aktualisieren.")}catch(e){appendLog(`[ERROR] ${e.message}`)}finally{runBtn.disabled=!1}}else appendLog("[ERROR] Bitte Collection-URL/ID und Benutzernamen angeben.")})</script><script data-tool-home-btn>!function(){var e=document.createElement("div");e.attachShadow({mode:"open"}).innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>',document.body.appendChild(e)}()</script></body></html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearningApps Auto-Solver</title>
+    <style>
+        :root {
+            color-scheme: dark light;
+            --bg: #111;
+            --border: #555;
+            --text: #eee;
+            --muted: #999;
+            --accent: #58a6ff;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #fff;
+                --border: #ccc;
+                --text: #111;
+                --muted: #666;
+                --accent: #0969da;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .disclaimer {
+            margin: 8px 0 0;
+            padding-left: 10px;
+            border-left: 2px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .card,
+        .log-panel {
+            border: 1px solid var(--border);
+            padding: 14px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: end;
+            gap: 12px;
+        }
+
+        @media (max-width: 560px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: grid;
+            gap: 4px;
+        }
+
+        label,
+        summary,
+        .log-header {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+            color: inherit;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 0;
+            padding: 7px 9px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            padding-right: 28px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M2.5 4.5 6 8l3.5-3.5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+        }
+
+        select option {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        input,
+        select {
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .range-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto 1fr auto;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unit {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button[type="submit"] {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #log-content {
+            margin: 0;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+            color: var(--accent);
+            font: 12px/1.5 inherit;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>LearningApps Auto-Solver</h1>
+            <p class="disclaimer">
+                DIE NUTZUNG ERFOLGT AUF EIGENE VERANTWORTUNG!
+            </p>
+        </header>
+
+        <form id="solver-form" class="card">
+            <div class="field">
+                <label for="url-input">URL</label>
+                <input
+                    id="url-input"
+                    type="text"
+                    placeholder="https://learningapps.org/watch?v=..."
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="username-input">Benutzername</label>
+                <input
+                    id="username-input"
+                    type="text"
+                    placeholder="z. B. Max Mustermann"
+                    required
+                >
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="time-mode">Gemeldete Bearbeitungszeit pro Aufgabe</label>
+                    <select id="time-mode">
+                        <option value="random" selected>Zufall</option>
+                        <option value="fixed">Feste Zeit</option>
+                    </select>
+                </div>
+
+                <div class="field" id="random-time-group">
+                    <div class="range-row">
+                        <input
+                            id="time-min"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="60"
+                            aria-label="Minimale Bearbeitungszeit in Sekunden"
+                            required
+                        >
+                        <span class="unit">s</span>
+                        <span>–</span>
+                        <input
+                            id="time-max"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="180"
+                            aria-label="Maximale Bearbeitungszeit in Sekunden"
+                            required
+                        >
+                        <span class="unit">s</span>
+                    </div>
+                </div>
+
+                <div class="field" id="fixed-time-group" hidden>
+                    <div class="unit-row">
+                        <input
+                            id="time-input"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="120"
+                            aria-label="Feste Bearbeitungszeit in Sekunden"
+                        >
+                        <span class="unit">s</span>
+                    </div>
+                </div>
+            </div>
+
+            <details class="advanced">
+                <summary>Optionale Cookie-Angabe</summary>
+                <div class="field">
+                    <label for="cookie-input">Cookie-Header</label>
+                    <input
+                        id="cookie-input"
+                        type="text"
+                        placeholder="PHPSESSID=..."
+                    >
+                </div>
+            </details>
+
+            <div class="actions">
+                <button id="run-btn" type="submit">Auto Solve</button>
+                <button id="clear-btn" type="button" class="secondary">Log leeren</button>
+            </div>
+        </form>
+
+        <section class="log-panel" aria-live="polite">
+            <div class="log-header">Ausführungs-Log</div>
+            <pre id="log-content"></pre>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = 'https://learningapps-automation.wuxiuheng79.workers.dev';
+        const form = document.getElementById('solver-form');
+        const urlInput = document.getElementById('url-input');
+        const userNameInput = document.getElementById('username-input');
+        const timeModeSelect = document.getElementById('time-mode');
+        const randomTimeGroup = document.getElementById('random-time-group');
+        const fixedTimeGroup = document.getElementById('fixed-time-group');
+        const timeMinInput = document.getElementById('time-min');
+        const timeMaxInput = document.getElementById('time-max');
+        const timeInput = document.getElementById('time-input');
+        const cookieInput = document.getElementById('cookie-input');
+        const runBtn = document.getElementById('run-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const logContent = document.getElementById('log-content');
+        const USERNAME_STORAGE_KEY = 'learningapps_username';
+
+        const savedUserName = localStorage.getItem(USERNAME_STORAGE_KEY);
+        if (savedUserName) {
+            userNameInput.value = savedUserName;
+        }
+
+        userNameInput.addEventListener('input', () => {
+            localStorage.setItem(USERNAME_STORAGE_KEY, userNameInput.value.trim());
+        });
+
+        function updateTimeModeUI() {
+            const isRandom = timeModeSelect.value === 'random';
+            randomTimeGroup.hidden = !isRandom;
+            fixedTimeGroup.hidden = isRandom;
+            timeMinInput.required = isRandom;
+            timeMaxInput.required = isRandom;
+            timeInput.required = !isRandom;
+        }
+
+        function getTimeForCard() {
+            if (timeModeSelect.value === 'fixed') {
+                return Number(timeInput.value) || 120;
+            }
+            const min = Number(timeMinInput.value) || 60;
+            const max = Number(timeMaxInput.value) || 180;
+            const low = Math.min(min, max);
+            const high = Math.max(min, max);
+            return Math.floor(Math.random() * (high - low + 1)) + low;
+        }
+
+        timeModeSelect.addEventListener('change', updateTimeModeUI);
+        updateTimeModeUI();
+
+        function appendLog(msg) {
+            logContent.textContent += `${msg}\n`;
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        clearBtn.addEventListener('click', () => {
+            logContent.textContent = '';
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const urlOrId = urlInput.value.trim();
+            const userName = userNameInput.value.trim();
+            const cookie = cookieInput.value.trim();
+
+            if (!urlOrId || !userName) {
+                appendLog('[ERROR] Bitte Collection-URL/ID und Benutzernamen angeben.');
+                return;
+            }
+
+            runBtn.disabled = true;
+            appendLog(`[INFO] Starting batch process at ${new Date().toLocaleTimeString()}...`);
+
+            try {
+                const cardsRes = await fetch(`${API_BASE}/api/cards`, {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json' },
+                    body: JSON.stringify({ urlOrId, cookie }),
+                });
+
+                const cardsData = await cardsRes.json();
+                if (!cardsRes.ok) {
+                    appendLog(`[ERROR] ${cardsData.error || 'Karten konnten nicht geladen werden.'}`);
+                    return;
+                }
+
+                const { collectionId, guids } = cardsData;
+                appendLog(`[INFO] Found ${guids.length} cards for collection ${collectionId}.`);
+
+                for (let i = 0; i < guids.length; i++) {
+                    const guid = guids[i];
+                    const time = getTimeForCard();
+
+                    const solveRes = await fetch(`${API_BASE}/api/solve`, {
+                        method: 'POST',
+                        headers: { 'content-type': 'application/json' },
+                        body: JSON.stringify({ collectionId, guid, userName, time, cookie }),
+                    });
+
+                    const result = await solveRes.json();
+                    if (!solveRes.ok) {
+                        appendLog(`[ERROR] CARD ${i + 1} / ${guids.length} (${guid}): ${result.error || 'Unbekannter Fehler'}`);
+                    } else {
+                        appendLog(
+                            `[PROCESSING] CARD ${i + 1} / ${guids.length}\n` +
+                            `BASE_ID: ${collectionId} | GUID: ${guid} | TIME: ${time}s\n` +
+                            `RESPONSE_0: ${result.data0}\n` +
+                            `RESPONSE_1: ${result.data1}\n` +
+                            `RESPONSE_2: ${result.data2}\n` +
+                            `--------------------------------------------------`,
+                        );
+                    }
+
+                    if (i < guids.length - 1) {
+                        await new Promise((resolve) => setTimeout(resolve, 500));
+                    }
+                }
+
+                appendLog(`[SUCCESS] All ${guids.length} cards processed.`);
+                alert('Fertig! Bitte die LearningApps Seite aktualisieren.');
+            } catch (err) {
+                appendLog(`[ERROR] ${err.message}`);
+            } finally {
+                runBtn.disabled = false;
+            }
+        });
+    </script>
+<script data-tool-home-btn>(function(){var h=document.createElement("div");var s=h.attachShadow({mode:"open"});s.innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>';document.body.appendChild(h);})();</script></body>
+</html>

@@ -1,1 +1,102 @@
-<!doctype html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ZeroWait"><title>ZeroWait – Messmodus</title><link rel="manifest" href="./manifest.webmanifest"><script type="module" crossorigin src="./assets/index-D7StXuI3.js"></script><link rel="stylesheet" crossorigin href="./assets/index-CX4fynZN.css"></head><body><main class="app"><header class="clock-bar"><time id="live-clock" class="clock-time">--:--:--</time> <button id="sync-btn" type="button" class="sync-btn" title="Mit Atomuhr synchronisieren"><span id="sync-status">Synchronisiere…</span> <span aria-hidden="true">↻</span></button></header><section class="card" aria-label="Messung"><div class="row"><label for="light-select">Ampel</label> <select id="light-select"></select></div><div class="phase-switch" role="group" aria-label="Phase"><button id="phase-green" type="button" class="phase-btn active" data-phase="green">Grün-Start</button> <button id="phase-red" type="button" class="phase-btn" data-phase="red">Rot-Start</button></div><button id="measure-btn" type="button" class="measure-btn is-green">Grün-Start jetzt messen</button> <button id="media-arm-btn" type="button" class="secondary-btn">Action Button (Play/Pause) aktivieren</button></section><section class="card" aria-label="Messverlauf"><div class="section-head"><h2>Messverlauf (<span id="count">0</span>)</h2></div><p id="empty-state" class="empty-state">Noch keine Messungen</p><div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th>Uhrzeit</th><th>Ampel</th><th>Phase</th><th class="col-actions" aria-label="Aktionen"></th></tr></thead><tbody id="measurements-body"></tbody></table><div class="table-footer"><button id="copy-csv-btn" type="button" class="secondary-btn">CSV kopieren</button> <button id="clear-btn" type="button" class="danger-btn">Verlauf leeren</button></div></div></section></main><dialog id="edit-dialog" class="edit-dialog"><form id="edit-form" method="dialog"><h3 id="edit-title">Uhrzeit bearbeiten</h3><input id="edit-time-input" inputmode="numeric" maxlength="8" placeholder="HH:MM:SS" autocomplete="off" required><p id="edit-error" class="edit-error" hidden>Format: HH:MM:SS</p><div class="dialog-shift-row"><button id="edit-minus-btn" type="button" class="secondary-btn">−1s</button> <button id="edit-plus-btn" type="button" class="secondary-btn">+1s</button></div><div class="dialog-actions"><button id="edit-cancel-btn" type="button" class="secondary-btn">Abbrechen</button> <button type="submit" class="primary-btn">Speichern</button></div></form></dialog><script data-tool-home-btn>!function(){var e=document.createElement("div");e.attachShadow({mode:"open"}).innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>',document.body.appendChild(e)}()</script></body></html>
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ZeroWait" />
+    <title>ZeroWait – Messmodus</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-D7StXuI3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CX4fynZN.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="clock-bar">
+        <time id="live-clock" class="clock-time">--:--:--</time>
+        <button id="sync-btn" type="button" class="sync-btn" title="Mit Atomuhr synchronisieren">
+          <span id="sync-status">Synchronisiere…</span>
+          <span aria-hidden="true">↻</span>
+        </button>
+      </header>
+
+      <section class="card" aria-label="Messung">
+        <div class="row">
+          <label for="light-select">Ampel</label>
+          <select id="light-select"></select>
+        </div>
+
+        <div class="phase-switch" role="group" aria-label="Phase">
+          <button id="phase-green" type="button" class="phase-btn active" data-phase="green">
+            Grün-Start
+          </button>
+          <button id="phase-red" type="button" class="phase-btn" data-phase="red">
+            Rot-Start
+          </button>
+        </div>
+
+        <button id="measure-btn" type="button" class="measure-btn is-green">
+          Grün-Start jetzt messen
+        </button>
+
+        <button id="media-arm-btn" type="button" class="secondary-btn">
+          Action Button (Play/Pause) aktivieren
+        </button>
+      </section>
+
+      <section class="card" aria-label="Messverlauf">
+        <div class="section-head">
+          <h2>Messverlauf (<span id="count">0</span>)</h2>
+        </div>
+
+        <p id="empty-state" class="empty-state">Noch keine Messungen</p>
+
+        <div id="table-wrap" class="table-wrap" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Uhrzeit</th>
+                <th>Ampel</th>
+                <th>Phase</th>
+                <th class="col-actions" aria-label="Aktionen"></th>
+              </tr>
+            </thead>
+            <tbody id="measurements-body"></tbody>
+          </table>
+
+          <div class="table-footer">
+            <button id="copy-csv-btn" type="button" class="secondary-btn">CSV kopieren</button>
+            <button id="clear-btn" type="button" class="danger-btn">Verlauf leeren</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="edit-dialog" class="edit-dialog">
+      <form id="edit-form" method="dialog">
+        <h3 id="edit-title">Uhrzeit bearbeiten</h3>
+        <input
+          id="edit-time-input"
+          type="text"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="HH:MM:SS"
+          autocomplete="off"
+          required
+        />
+        <p id="edit-error" class="edit-error" hidden>Format: HH:MM:SS</p>
+
+        <div class="dialog-shift-row">
+          <button id="edit-minus-btn" type="button" class="secondary-btn">−1s</button>
+          <button id="edit-plus-btn" type="button" class="secondary-btn">+1s</button>
+        </div>
+
+        <div class="dialog-actions">
+          <button id="edit-cancel-btn" type="button" class="secondary-btn">Abbrechen</button>
+          <button type="submit" class="primary-btn">Speichern</button>
+        </div>
+      </form>
+    </dialog>
+
+  <script data-tool-home-btn>(function(){var h=document.createElement("div");var s=h.attachShadow({mode:"open"});s.innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>';document.body.appendChild(h);})();</script></body>
+</html>

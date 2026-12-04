@@ -1,1 +1,45 @@
-const elements=document.querySelectorAll("button, .dropdown-content a");var content=document.getElementById("content"),placeholder=document.createElement("p"),set_name=document.querySelector(".set-name");if(AddAnimationInBatches(elements),localStorage.getItem("ToEdit")||localStorage.getItem(localStorage.getItem("ToEdit"))){var pre_set_text=localStorage.getItem(localStorage.getItem("ToEdit"));console.log(localStorage.getItem("ToEdit")),console.log(pre_set_text)}else location.href("index.html");function AddAnimationInBatches(e){e.forEach(e=>{e.addEventListener("click",t=>{let o=t.offsetX,n=t.offsetY,l=document.createElement("span");l.style.left=o+"px",l.style.top=n+"px",e.appendChild(l),setTimeout(()=>{l.remove()},1e3)})})}function Save(){window.onbeforeunload=null,localStorage.setItem(localStorage.getItem("ToEdit"),content.value),location.href="index.html"}set_name.innerText=localStorage.getItem("ToEdit").substring(12,localStorage.getItem("ToEdit").length),content.value=pre_set_text;
+const elements = document.querySelectorAll("button, .dropdown-content a");
+var content = document.getElementById("content");
+var placeholder = document.createElement("p");
+var set_name = document.querySelector(".set-name");
+
+AddAnimationInBatches(elements);
+
+if (localStorage.getItem("ToEdit") || localStorage.getItem(localStorage.getItem("ToEdit"))) {
+    var pre_set_text = localStorage.getItem(localStorage.getItem("ToEdit"));
+    console.log(localStorage.getItem("ToEdit"));
+    console.log(pre_set_text);
+} else {
+    location.href("index.html");
+}
+set_name.innerText = localStorage.getItem("ToEdit").substring(12, localStorage.getItem("ToEdit").length);
+content.value = pre_set_text;
+
+
+/*
+window.onbeforeunload = function () {
+    return "Leave this page?";
+}
+*/
+
+function AddAnimationInBatches(elements) {
+    elements.forEach((elem) => {
+        elem.addEventListener("click", (e) => {
+            let x = e.offsetX;
+            let y = e.offsetY;
+            let ripples = document.createElement("span");
+            ripples.style.left = x + "px";
+            ripples.style.top = y + "px";
+            elem.appendChild(ripples);
+            setTimeout(() => {
+                ripples.remove();
+            }, 1000);
+        });
+    });
+}
+
+function Save() {
+    window.onbeforeunload = null;
+    localStorage.setItem(localStorage.getItem("ToEdit"), content.value);
+    location.href = "index.html";
+}
