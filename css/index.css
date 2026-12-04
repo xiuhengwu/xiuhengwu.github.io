@@ -115,6 +115,11 @@ a[href]:hover,
 a[href]:active {
 	color: var(--text-color-link-active);
 }
+#article-content a[href]:not(.header-anchor) {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
 
 main,
 footer {
