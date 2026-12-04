@@ -59,6 +59,7 @@
         .row {
             display: grid;
             grid-template-columns: 1fr 1fr;
+            align-items: end;
             gap: 12px;
         }
 
@@ -81,6 +82,7 @@
         }
 
         input,
+        select,
         button {
             font: inherit;
             color: inherit;
@@ -89,13 +91,43 @@
             padding: 7px 9px;
         }
 
-        input {
+        select option {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        input,
+        select {
             width: 100%;
         }
 
-        input:focus {
+        input:focus,
+        select:focus {
             outline: none;
             border-color: var(--accent);
+        }
+
+        .range-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto 1fr auto;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .unit {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         .actions {
@@ -146,27 +178,63 @@
                 >
             </div>
 
+            <div class="field">
+                <label for="username-input">Benutzername</label>
+                <input
+                    id="username-input"
+                    type="text"
+                    placeholder="z. B. Max Mustermann"
+                    required
+                >
+            </div>
+
             <div class="row">
                 <div class="field">
-                    <label for="username-input">Benutzername</label>
-                    <input
-                        id="username-input"
-                        type="text"
-                        placeholder="z. B. Max Mustermann"
-                        required
-                    >
+                    <label for="time-mode">Gemeldete Bearbeitungszeit pro Aufgabe</label>
+                    <select id="time-mode">
+                        <option value="random" selected>Zufall</option>
+                        <option value="fixed">Feste Zeit</option>
+                    </select>
                 </div>
 
-                <div class="field">
-                    <label for="time-input">Gemeldete Bearbeitungszeit pro Aufgabe (Sek.)</label>
-                    <input
-                        id="time-input"
-                        type="number"
-                        min="1"
-                        max="3600"
-                        value="120"
-                        required
-                    >
+                <div class="field" id="random-time-group">
+                    <div class="range-row">
+                        <input
+                            id="time-min"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="60"
+                            aria-label="Minimale Bearbeitungszeit in Sekunden"
+                            required
+                        >
+                        <span class="unit">s</span>
+                        <span>–</span>
+                        <input
+                            id="time-max"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="180"
+                            aria-label="Maximale Bearbeitungszeit in Sekunden"
+                            required
+                        >
+                        <span class="unit">s</span>
+                    </div>
+                </div>
+
+                <div class="field" id="fixed-time-group" hidden>
+                    <div class="unit-row">
+                        <input
+                            id="time-input"
+                            type="number"
+                            min="1"
+                            max="3600"
+                            value="120"
+                            aria-label="Feste Bearbeitungszeit in Sekunden"
+                        >
+                        <span class="unit">s</span>
+                    </div>
                 </div>
             </div>
 
@@ -199,11 +267,49 @@
         const form = document.getElementById('solver-form');
         const urlInput = document.getElementById('url-input');
         const userNameInput = document.getElementById('username-input');
+        const timeModeSelect = document.getElementById('time-mode');
+        const randomTimeGroup = document.getElementById('random-time-group');
+        const fixedTimeGroup = document.getElementById('fixed-time-group');
+        const timeMinInput = document.getElementById('time-min');
+        const timeMaxInput = document.getElementById('time-max');
         const timeInput = document.getElementById('time-input');
         const cookieInput = document.getElementById('cookie-input');
         const runBtn = document.getElementById('run-btn');
         const clearBtn = document.getElementById('clear-btn');
         const logContent = document.getElementById('log-content');
+        const USERNAME_STORAGE_KEY = 'learningapps_username';
+
+        const savedUserName = localStorage.getItem(USERNAME_STORAGE_KEY);
+        if (savedUserName) {
+            userNameInput.value = savedUserName;
+        }
+
+        userNameInput.addEventListener('input', () => {
+            localStorage.setItem(USERNAME_STORAGE_KEY, userNameInput.value.trim());
+        });
+
+        function updateTimeModeUI() {
+            const isRandom = timeModeSelect.value === 'random';
+            randomTimeGroup.hidden = !isRandom;
+            fixedTimeGroup.hidden = isRandom;
+            timeMinInput.required = isRandom;
+            timeMaxInput.required = isRandom;
+            timeInput.required = !isRandom;
+        }
+
+        function getTimeForCard() {
+            if (timeModeSelect.value === 'fixed') {
+                return Number(timeInput.value) || 120;
+            }
+            const min = Number(timeMinInput.value) || 60;
+            const max = Number(timeMaxInput.value) || 180;
+            const low = Math.min(min, max);
+            const high = Math.max(min, max);
+            return Math.floor(Math.random() * (high - low + 1)) + low;
+        }
+
+        timeModeSelect.addEventListener('change', updateTimeModeUI);
+        updateTimeModeUI();
 
         function appendLog(msg) {
             logContent.textContent += `${msg}\n`;
@@ -219,7 +325,6 @@
 
             const urlOrId = urlInput.value.trim();
             const userName = userNameInput.value.trim();
-            const time = Number(timeInput.value) || 120;
             const cookie = cookieInput.value.trim();
 
             if (!urlOrId || !userName) {
@@ -248,6 +353,7 @@
 
                 for (let i = 0; i < guids.length; i++) {
                     const guid = guids[i];
+                    const time = getTimeForCard();
 
                     const solveRes = await fetch(`${API_BASE}/api/solve`, {
                         method: 'POST',
@@ -261,7 +367,7 @@
                     } else {
                         appendLog(
                             `[PROCESSING] CARD ${i + 1} / ${guids.length}\n` +
-                            `BASE_ID: ${collectionId} | GUID: ${guid}\n` +
+                            `BASE_ID: ${collectionId} | GUID: ${guid} | TIME: ${time}s\n` +
                             `RESPONSE_0: ${result.data0}\n` +
                             `RESPONSE_1: ${result.data1}\n` +
                             `RESPONSE_2: ${result.data2}\n` +
