@@ -36,6 +36,24 @@ function buildCommitMessage(statusLines) {
 	return `Update site (${actions.join(", ")}${areaList ? `: ${areaList}${suffix}` : ""})`;
 }
 
+function sleep(ms) {
+	return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchLatestRun(owner, repo) {
+	const headers = { "User-Agent": "deploy-status-check", Accept: "application/vnd.github+json" };
+	let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?branch=gh-pages&per_page=1`, { headers });
+	let data = res.ok ? await res.json() : null;
+	let run = data?.workflow_runs?.[0];
+
+	if (!run) {
+		res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?per_page=1`, { headers });
+		data = res.ok ? await res.json() : null;
+		run = data?.workflow_runs?.[0];
+	}
+	return run;
+}
+
 async function checkDeployActionStatus() {
 	try {
 		const remoteUrl = git(["remote", "get-url", "origin"]);
@@ -43,28 +61,31 @@ async function checkDeployActionStatus() {
 		if (!match) return;
 		const [, owner, repo] = match;
 
-		const headers = { "User-Agent": "deploy-status-check", Accept: "application/vnd.github+json" };
-		let res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?branch=gh-pages&per_page=1`, { headers });
-		let data = res.ok ? await res.json() : null;
-		let run = data?.workflow_runs?.[0];
+		// Wait briefly for GitHub to register a newly pushed gh-pages deployment
+		await sleep(2500);
 
-		if (!run) {
-			res = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/runs?per_page=1`, { headers });
-			data = res.ok ? await res.json() : null;
-			run = data?.workflow_runs?.[0];
-		}
+		const maxAttempts = 60; // up to ~5 minutes
+		let lastStatus = "";
+		for (let i = 0; i < maxAttempts; i++) {
+			const run = await fetchLatestRun(owner, repo);
+			if (!run) {
+				console.log("[deploy] Noch kein GitHub-Actions-Run gefunden.");
+				return;
+			}
 
-		if (!run) {
-			console.log("[deploy] Noch kein GitHub-Actions-Run gefunden.");
-			return;
-		}
+			if (run.status === "completed") {
+				console.log(`[deploy] GitHub Action "${run.name}" (${run.head_branch}) abgeschlossen: ${run.conclusion || "done"}`);
+				console.log(`  URL: ${run.html_url}`);
+				return;
+			}
 
-		if (run.status === "completed") {
-			console.log(`[deploy] GitHub Action "${run.name}" (${run.head_branch}) bereits abgeschlossen: ${run.conclusion || "done"}`);
-		} else {
-			console.log(`[deploy] GitHub Action "${run.name}" (${run.head_branch}) läuft noch (Status: ${run.status})`);
+			if (run.status !== lastStatus) {
+				console.log(`[deploy] Warte auf GitHub Action "${run.name}" (${run.head_branch})... Status: ${run.status}`);
+				lastStatus = run.status;
+			}
+			await sleep(5000);
 		}
-		console.log(`  URL: ${run.html_url}`);
+		console.warn("[deploy] Timeout beim Warten auf die GitHub Action.");
 	} catch (err) {
 		console.warn(`[deploy] Konnte GitHub-Actions-Status nicht abrufen: ${err.message}`);
 	}

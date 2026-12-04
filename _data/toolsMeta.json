@@ -17,6 +17,12 @@
 		"description": "",
 		"pinned": false
 	},
+	"learningapps-auto-solver": {
+		"title": "LearningApps Auto-Solver",
+		"date": "2024-01-01",
+		"description": "",
+		"pinned": true
+	},
 	"mamba": {
 		"title": "曼巴数分解器",
 		"date": "2024-08-05",
