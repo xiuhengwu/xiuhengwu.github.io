@@ -26,6 +26,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const video = document.createElement("video");
         video.preload = "auto";
         video.muted = false;
+        video.playsInline = true;
+        video.setAttribute("playsinline", "");
+        video.setAttribute("webkit-playsinline", "");
         video.classList.add("slide-video");
 
         if (index === 0) {
@@ -49,6 +52,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // 2. GUI Elemente dynamisch aufbauen
     const overviewPanel = document.createElement("div");
     overviewPanel.id = "overview-panel";
+
+    const closeOverviewBtn = document.createElement("button");
+    closeOverviewBtn.id = "close-overview";
+    closeOverviewBtn.type = "button";
+    closeOverviewBtn.setAttribute("aria-label", "Übersicht schließen");
+    closeOverviewBtn.innerText = "✕";
+    closeOverviewBtn.addEventListener("click", () => closeOverview());
+    overviewPanel.appendChild(closeOverviewBtn);
+
     document.body.appendChild(overviewPanel);
 
     scenes.forEach((scene, index) => {
@@ -69,6 +81,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const thumbVideo = document.createElement("video");
         thumbVideo.src = config.videos[scene.startIndex];
         thumbVideo.preload = "metadata";
+        thumbVideo.muted = true;
+        thumbVideo.playsInline = true;
+        thumbVideo.setAttribute("playsinline", "");
 
         thumbVideo.addEventListener("loadedmetadata", () => {
             thumbVideo.currentTime = Math.max(0, thumbVideo.duration - 0.1);
@@ -102,19 +117,58 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>O</kbd>/<kbd>Tab</kbd></span><span>Übersicht</span></div>
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>F</kbd></span><span>Vollbild umschalten</span></div>
     <div class="shortcut-row"><span class="shortcut-keys"><kbd>H</kbd></span><span>Hilfe</span></div>
+    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Tippen</kbd> / <kbd>Wischen</kbd></span><span>Rechts/Links: Weiter/Zurück</span></div>
+    <div class="shortcut-row"><span class="shortcut-keys"><kbd>Wischen ↑</kbd></span><span>Übersicht öffnen</span></div>
     <button id="close-dialog">Verstanden</button>
     `;
     document.body.appendChild(dialog);
 
-    helpTrigger.addEventListener("click", () => {
+    function openDialog() {
         isDialogOpen = true;
         dialog.classList.add("active");
-    });
+    }
 
-    document.getElementById("close-dialog").addEventListener("click", () => {
+    function closeDialog() {
         isDialogOpen = false;
         dialog.classList.remove("active");
+    }
+
+    helpTrigger.addEventListener("click", openDialog);
+
+    document.getElementById("close-dialog").addEventListener("click", closeDialog);
+
+    // Touch-Steuerleiste für Mobilgeräte
+    const touchControls = document.createElement("div");
+    touchControls.id = "touch-controls";
+
+    const touchButtons = [
+        { label: "⏮", title: "Vorherige Szene", action: () => prevScene() },
+        { label: "◀", title: "Vorherige Folie", action: () => prevSlide() },
+        { label: "☰", title: "Übersicht", action: () => openOverview() },
+        { label: "▶", title: "Nächste Folie", action: () => advancePresentation() },
+        { label: "⏭", title: "Nächste Szene", action: () => nextScene() }
+    ];
+
+    if (document.documentElement.requestFullscreen) {
+        touchButtons.push({ label: "⛶", title: "Vollbild", action: () => toggleFullscreen() });
+    }
+
+    touchButtons.forEach(({ label, title, action }) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "touch-btn";
+        btn.setAttribute("aria-label", title);
+        btn.title = title;
+        btn.innerText = label;
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (isDialogOpen || isOverviewActive) return;
+            action();
+        });
+        touchControls.appendChild(btn);
     });
+
+    document.body.appendChild(touchControls);
 
 
     // 3. Buffer Management
@@ -192,9 +246,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function confirmOverviewSelection() {
+        closeOverview();
+        jumpToVideo(scenes[overviewSelectedIndex].startIndex, false);
+    }
+
+    function openOverview() {
+        isOverviewActive = true;
+        const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
+
+        overviewCards.forEach(card => card.classList.remove("selected"));
+
+        overviewSelectedIndex = currentSceneIdx;
+        overviewCards[overviewSelectedIndex].classList.add("selected");
+        overviewCards[overviewSelectedIndex].scrollIntoView({ block: "center" });
+
+        overviewPanel.classList.add("active");
+        videoElements[currentIndex].pause();
+    }
+
+    function closeOverview() {
         isOverviewActive = false;
         overviewPanel.classList.remove("active");
-        jumpToVideo(scenes[overviewSelectedIndex].startIndex, false);
+    }
+
+    function advancePresentation() {
+        if (needsManualPlay) {
+            videoElements[currentIndex].play().catch(err => console.log(err));
+            needsManualPlay = false;
+            return;
+        }
+        nextSlide();
+    }
+
+    function nextScene() {
+        const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
+        if (currentSceneIdx < scenes.length - 1) {
+            jumpToVideo(scenes[currentSceneIdx + 1].startIndex, false);
+        }
+    }
+
+    function prevScene() {
+        const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
+        if (currentSceneIdx > 0) {
+            jumpToVideo(scenes[currentSceneIdx - 1].startIndex, false);
+        }
     }
 
 
@@ -202,15 +297,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (e) => {
         if (isDialogOpen) {
             if (e.key === "Escape" || e.key.toLowerCase() === "h") {
-                isDialogOpen = false;
-                dialog.classList.remove("active");
+                closeDialog();
             }
             return;
         }
 
         if (e.key.toLowerCase() === "h") {
-            isDialogOpen = true;
-            dialog.classList.add("active");
+            openDialog();
             return;
         }
 
@@ -230,8 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function handleOverviewKeys(e) {
         if (e.key === "Escape") {
-            isOverviewActive = false;
-            overviewPanel.classList.remove("active");
+            closeOverview();
             return;
         }
 
@@ -257,49 +349,101 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function handlePresentationKeys(e) {
         if (e.key.toLowerCase() === "o" || e.key === "Tab") {
-            isOverviewActive = true;
-            const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
-
-            overviewCards.forEach(card => card.classList.remove("selected"));
-
-            overviewSelectedIndex = currentSceneIdx;
-            overviewCards[overviewSelectedIndex].classList.add("selected");
-            overviewCards[overviewSelectedIndex].scrollIntoView({ block: "center" });
-
-            overviewPanel.classList.add("active");
-            videoElements[currentIndex].pause();
+            openOverview();
             return;
         }
 
         if (e.key.toLowerCase() === "d") {
-            const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
-            if (currentSceneIdx < scenes.length - 1) {
-                jumpToVideo(scenes[currentSceneIdx + 1].startIndex, false);
-            }
+            nextScene();
             return;
         }
 
         if (e.key.toLowerCase() === "a") {
-            const currentSceneIdx = getSceneIndexFromVideoIndex(currentIndex);
-            if (currentSceneIdx > 0) {
-                jumpToVideo(scenes[currentSceneIdx - 1].startIndex, false);
-            }
+            prevScene();
             return;
         }
 
         if (e.key === "ArrowRight" || e.code === "Space" || e.key === "PageDown" || e.key === "ArrowDown") {
             e.preventDefault();
-            if (needsManualPlay) {
-                videoElements[currentIndex].play().catch(err => console.log(err));
-                needsManualPlay = false;
-                return;
-            }
-            nextSlide();
+            advancePresentation();
         } else if (e.key === "ArrowLeft" || e.key === "PageUp" || e.key === "ArrowUp") {
             e.preventDefault();
             prevSlide();
         }
     }
+
+    // 5. Touch-Steuerung (Tippen & Wischen)
+    document.addEventListener("touchstart", () => {
+        document.body.classList.add("touch-mode");
+    }, { once: true, passive: true });
+
+    let touchStartX = null;
+    let touchStartY = null;
+    let touchStartTime = 0;
+
+    container.addEventListener("touchstart", (e) => {
+        if (isDialogOpen || isOverviewActive || e.touches.length !== 1) {
+            touchStartX = null;
+            return;
+        }
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        touchStartTime = Date.now();
+    }, { passive: true });
+
+    container.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1) {
+            touchStartX = null;
+        }
+    }, { passive: true });
+
+    container.addEventListener("touchend", (e) => {
+        if (touchStartX === null || isDialogOpen || isOverviewActive || e.changedTouches.length === 0) {
+            touchStartX = null;
+            return;
+        }
+
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
+        const dt = Date.now() - touchStartTime;
+        const touchEndX = touch.clientX;
+        touchStartX = null;
+
+        const SWIPE_THRESHOLD = 45;
+        const TAP_MAX_MOVE = 12;
+        const TAP_MAX_DURATION = 350;
+
+        let handled = false;
+
+        if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) {
+                advancePresentation();
+            } else {
+                prevSlide();
+            }
+            handled = true;
+        } else if (dy < -SWIPE_THRESHOLD && Math.abs(dy) > Math.abs(dx) * 1.2) {
+            openOverview();
+            handled = true;
+        } else if (Math.hypot(dx, dy) < TAP_MAX_MOVE && dt < TAP_MAX_DURATION) {
+            if (needsManualPlay || touchEndX >= window.innerWidth * 0.3) {
+                advancePresentation();
+            } else {
+                prevSlide();
+            }
+            handled = true;
+        }
+
+        if (handled && e.cancelable) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+    container.addEventListener("touchcancel", () => {
+        touchStartX = null;
+    }, { passive: true });
 
     // --- Standard Navigation ---
     function nextSlide() {
