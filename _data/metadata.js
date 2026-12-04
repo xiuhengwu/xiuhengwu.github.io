@@ -1,10 +1,10 @@
 export default {
-	title: "XiuhengWu's Blog",
+	title: "XW",
 	url: "https://xiuhengwu.github.io/",
 	language: "en",
 	description: "My personal blog.",
 	author: {
-		name: "XiuhengWu",
+		name: "Xiuheng Wu",
 		email: "",
 		url: "https://xiuhengwu.github.io/about/"
 	}

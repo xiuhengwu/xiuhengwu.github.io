@@ -5,7 +5,6 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>{{ title or metadata.title }}</title>
 		<meta name="description" content="{{ description or metadata.description }}">
-		<link rel="alternate" href="/feed/feed.xml" type="application/atom+xml" title="{{ metadata.title }}">
 
 		{#- Uncomment this if you’d like folks to know that you used Eleventy to build your site!  #}
 		{#- <meta name="generator" content="{{ eleventy.generator }}"> #}
@@ -32,12 +31,6 @@
 
 		{#- Render the CSS bundle using inlined CSS (for the fastest site performance in production) #}
 		<style>{% getBundle "css" %}</style>
-
-		{#- Renders the CSS bundle using a separate file, if you can't set CSP directive style-src: 'unsafe-inline' #}
-		{#- <link rel="stylesheet" href="{% getBundleFileUrl "css" %}"> #}
-
-		{#- Add the heading-anchors web component to the JavaScript bundle #}
-		<script type="module">{% include "node_modules/@zachleat/heading-anchors/heading-anchors.js" %}</script>
 	</head>
 	<body>
 		<a href="#main" id="skip-link" class="visually-hidden">Skip to main content</a>
@@ -88,9 +81,10 @@
 					filterAll: "All",
 					archiveEmpty: "No matching posts found.",
 					aboutTitle: "About",
-					aboutBio: "I am a person that writes stuff.",
 					toolsTitle: "Tools",
 					pinnedTools: "Pinned Tools",
+					downloadPdf: "Download PDF",
+					tocTitle: "Contents",
 					prevPost: "← Previous",
 					nextPost: "Next →"
 				},
@@ -105,9 +99,10 @@
 					filterAll: "Alle",
 					archiveEmpty: "Keine passenden Beiträge gefunden.",
 					aboutTitle: "Über",
-					aboutBio: "Ich bin jemand, der Dinge schreibt.",
 					toolsTitle: "Tools",
 					pinnedTools: "Angepinnte Tools",
+					downloadPdf: "Als PDF herunterladen",
+					tocTitle: "Inhaltsverzeichnis",
 					prevPost: "← Zurück",
 					nextPost: "Weiter →"
 				},
@@ -122,9 +117,10 @@
 					filterAll: "全部",
 					archiveEmpty: "没有找到匹配的文章。",
 					aboutTitle: "关于",
-					aboutBio: "一个写东西的人。",
 					toolsTitle: "工具",
 					pinnedTools: "置顶工具",
+					downloadPdf: "下载 PDF",
+					tocTitle: "目录",
 					prevPost: "← 上一篇",
 					nextPost: "下一篇 →"
 				}
@@ -184,6 +180,9 @@
 		</script>
 
 		<!-- This page `{{ page.url }}` was built on {% currentBuildDate %} -->
+		{%- set jsBundle %}{% getBundle "js" %}{% endset %}
+		{%- if jsBundle %}
 		<script type="module" src="{% getBundleFileUrl "js" %}"></script>
+		{%- endif %}
 	</body>
 </html>

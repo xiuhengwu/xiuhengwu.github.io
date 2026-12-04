@@ -1,22 +1,330 @@
 ---
 layout: layouts/base.njk
 ---
-{# Only include the syntax highlighter CSS on blog posts, included with the CSS per-page bundle #}
+{# Only include the syntax highlighter CSS and heading-anchors/lazy-img JS on article pages #}
 <style>{% include "node_modules/prismjs/themes/prism-okaidia.css" %}</style>
 <style>{% include "css/prism-diff.css" %}</style>
-<h1 class="post-title">{{ title }}</h1>
+<style>
+.lazy-img {
+	filter: blur(12px);
+	clip-path: inset(0);
+	transition: filter 0.35s ease;
+}
+.lazy-img.loaded {
+	filter: blur(0);
+	clip-path: none;
+}
+</style>
+<script type="module">{% include "node_modules/@zachleat/heading-anchors/heading-anchors.js" %}</script>
 
-<p class="post-date"><time datetime="{{ page.date | htmlDateString }}">{{ page.date | readableDate }}</time></p>
+<div class="article-layout">
+	<div class="article-main">
+		<h1 class="post-title">{{ title }}</h1>
+		<p class="post-date"><time datetime="{{ page.date | htmlDateString }}">{{ page.date | readableDate }}</time></p>
 
-{{ content | safe }}
+		<div id="article-content">
+			{{ content | safe }}
+		</div>
 
-{%- if collections.posts %}
-{%- set previousPost = collections.posts | getPreviousCollectionItem %}
-{%- set nextPost = collections.posts | getNextCollectionItem %}
-{%- if nextPost or previousPost %}
-<ul class="links-nextprev">
-	{%- if previousPost %}<li class="links-nextprev-prev"><span data-i18n="prevPost">← Previous</span><br> <a href="{{ previousPost.url }}">{{ previousPost.data.title }}</a></li>{% endif %}
-	{%- if nextPost %}<li class="links-nextprev-next"><span data-i18n="nextPost">Next →</span><br><a href="{{ nextPost.url }}">{{ nextPost.data.title }}</a></li>{% endif %}
-</ul>
-{%- endif %}
-{%- endif %}
+		<dialog id="img-lightbox" class="img-lightbox" aria-label="Image preview">
+			<img id="img-lightbox-target" src="" alt="">
+		</dialog>
+
+		{%- if collections.posts %}
+		{%- set previousPost = collections.posts | getPreviousCollectionItem %}
+		{%- set nextPost = collections.posts | getNextCollectionItem %}
+		{%- if nextPost or previousPost %}
+		<ul class="links-nextprev">
+			{%- if previousPost %}<li class="links-nextprev-prev"><span data-i18n="prevPost">← Previous</span><br> <a href="{{ previousPost.url }}">{{ previousPost.data.title }}</a></li>{% endif %}
+			{%- if nextPost %}<li class="links-nextprev-next"><span data-i18n="nextPost">Next →</span><br><a href="{{ nextPost.url }}">{{ nextPost.data.title }}</a></li>{% endif %}
+		</ul>
+		{%- endif %}
+		{%- endif %}
+	</div>
+
+	<aside class="article-sidebar">
+		<a class="pdf-btn" href="./article.pdf" data-i18n="downloadPdf">Download PDF</a>
+		<nav id="article-toc" class="toc" aria-label="Table of contents" hidden>
+			<h2 class="toc-title" data-i18n="tocTitle">Contents</h2>
+			<ul id="toc-list" class="toc-list"></ul>
+		</nav>
+	</aside>
+</div>
+
+<script>
+(function () {
+	// 1. Auto-generate Table of Contents + highlight active chapter
+	const contentEl = document.getElementById("article-content");
+	const tocNav = document.getElementById("article-toc");
+	const tocList = document.getElementById("toc-list");
+	if (contentEl && tocNav && tocList) {
+		const headings = Array.from(contentEl.querySelectorAll("h1[id], h2[id], h3[id], h4[id]"));
+		if (headings.length > 0) {
+			const tocLinks = new Map();
+			headings.forEach((h) => {
+				const li = document.createElement("li");
+				const level = Number(h.tagName.slice(1));
+				li.className = `toc-item toc-level-${level}`;
+				const a = document.createElement("a");
+				a.href = `#${h.id}`;
+				a.textContent = h.textContent.replace(/#\s*$/, "").trim();
+				li.appendChild(a);
+				tocList.appendChild(li);
+				tocLinks.set(h, a);
+			});
+			tocNav.hidden = false;
+
+			let activeLink = null;
+			const sidebar = tocNav.closest(".article-sidebar");
+			function setActive(link) {
+				if (activeLink === link) return;
+				if (activeLink) activeLink.classList.remove("active");
+				activeLink = link;
+				if (activeLink) {
+					activeLink.classList.add("active");
+					if (sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
+						const linkTop = activeLink.offsetTop;
+						const linkBottom = linkTop + activeLink.offsetHeight;
+						const viewTop = sidebar.scrollTop;
+						const viewBottom = viewTop + sidebar.clientHeight;
+						if (linkTop < viewTop + 16) {
+							sidebar.scrollTo({ top: Math.max(0, linkTop - 16), behavior: "smooth" });
+						} else if (linkBottom > viewBottom - 16) {
+							sidebar.scrollTo({ top: linkBottom - sidebar.clientHeight + 16, behavior: "smooth" });
+						}
+					}
+				}
+			}
+
+			function updateActiveHeading() {
+				const offset = 100;
+				let current = headings[0];
+				for (const h of headings) {
+					if (h.getBoundingClientRect().top <= offset) {
+						current = h;
+					} else {
+						break;
+					}
+				}
+				setActive(tocLinks.get(current));
+			}
+
+			let ticking = false;
+			window.addEventListener("scroll", () => {
+				if (!ticking) {
+					requestAnimationFrame(() => {
+						updateActiveHeading();
+						ticking = false;
+					});
+					ticking = true;
+				}
+			}, { passive: true });
+			updateActiveHeading();
+		}
+	}
+
+	// 2. Blur-up lazy loading with neighbor prefetching after visible images finish
+	const imgs = Array.from(document.querySelectorAll("img.lazy-img[data-src]"));
+	if (!imgs.length) return;
+
+	const loadingSet = new Set();
+	const loadedSet = new Set();
+	const visibleSet = new Set();
+
+	function loadImg(img, onDone) {
+		const full = img.dataset.src;
+		if (!full || loadingSet.has(img) || loadedSet.has(img)) {
+			if (onDone) onDone();
+			return;
+		}
+		loadingSet.add(img);
+		const loader = new Image();
+		const finish = () => {
+			loadingSet.delete(img);
+			loadedSet.add(img);
+			if (onDone) onDone();
+		};
+		loader.onload = () => {
+			img.src = full;
+			img.removeAttribute("data-src");
+			img.classList.add("loaded");
+			finish();
+		};
+		loader.onerror = finish;
+		loader.src = full;
+	}
+
+	function prefetchNeighbors() {
+		const conn = navigator.connection;
+		if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+		const visibleIndices = imgs
+			.map((img, idx) => (visibleSet.has(img) ? idx : -1))
+			.filter((idx) => idx !== -1);
+		if (!visibleIndices.length) return;
+
+		const stillLoadingVisible = visibleIndices.some((idx) => loadingSet.has(imgs[idx]) || !loadedSet.has(imgs[idx]));
+		if (stillLoadingVisible) return;
+
+		const minIdx = Math.min(...visibleIndices);
+		const maxIdx = Math.max(...visibleIndices);
+
+		// Prefetch up to 2 images above and 2 images below the current viewport
+		for (let i = Math.max(0, minIdx - 2); i < minIdx; i++) {
+			loadImg(imgs[i]);
+		}
+		for (let i = maxIdx + 1; i <= Math.min(imgs.length - 1, maxIdx + 2); i++) {
+			loadImg(imgs[i]);
+		}
+	}
+
+	window.addEventListener("beforeprint", () => {
+		imgs.forEach((img) => {
+			if (img.dataset.src) {
+				img.src = img.dataset.src;
+				img.removeAttribute("data-src");
+			}
+			img.classList.add("loaded");
+		});
+	});
+
+	if (!("IntersectionObserver" in window)) {
+		imgs.forEach((img) => loadImg(img));
+		return;
+	}
+
+	const io = new IntersectionObserver((entries) => {
+		entries.forEach((entry) => {
+			const img = entry.target;
+			if (entry.isIntersecting) {
+				visibleSet.add(img);
+				loadImg(img, prefetchNeighbors);
+			} else {
+				visibleSet.delete(img);
+			}
+		});
+	}, { rootMargin: "50px 0px" });
+
+	imgs.forEach((img) => io.observe(img));
+})();
+
+(function () {
+	// 3. Simple image preview lightbox with image-only zoom & pan
+	const contentEl = document.getElementById("article-content");
+	const dialog = document.getElementById("img-lightbox");
+	const target = document.getElementById("img-lightbox-target");
+	if (!contentEl || !dialog || !target) return;
+
+	let scale = 1;
+	let tx = 0;
+	let ty = 0;
+	let pinchStartDist = 0;
+	let pinchStartScale = 1;
+	let dragging = false;
+	let moved = false;
+	let dragStartX = 0;
+	let dragStartY = 0;
+
+	function applyTransform() {
+		target.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+	}
+
+	function resetZoom() {
+		scale = 1;
+		tx = 0;
+		ty = 0;
+		applyTransform();
+	}
+
+	contentEl.addEventListener("click", (e) => {
+		const img = e.target.closest("img");
+		if (!img || e.target.closest("a")) return;
+		resetZoom();
+		target.src = img.dataset.src || img.currentSrc || img.src;
+		target.alt = img.alt || "";
+		dialog.showModal();
+	});
+
+	dialog.addEventListener("wheel", (e) => {
+		e.preventDefault();
+		const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+		scale = Math.min(Math.max(scale * factor, 1), 5);
+		if (scale === 1) {
+			tx = 0;
+			ty = 0;
+		}
+		applyTransform();
+	}, { passive: false });
+
+	dialog.addEventListener("touchstart", (e) => {
+		if (e.touches.length === 2) {
+			const dx = e.touches[0].clientX - e.touches[1].clientX;
+			const dy = e.touches[0].clientY - e.touches[1].clientY;
+			pinchStartDist = Math.hypot(dx, dy);
+			pinchStartScale = scale;
+		} else if (e.touches.length === 1 && scale > 1) {
+			dragging = true;
+			moved = false;
+			dragStartX = e.touches[0].clientX - tx;
+			dragStartY = e.touches[0].clientY - ty;
+		}
+	}, { passive: false });
+
+	dialog.addEventListener("touchmove", (e) => {
+		e.preventDefault();
+		if (e.touches.length === 2 && pinchStartDist > 0) {
+			const dx = e.touches[0].clientX - e.touches[1].clientX;
+			const dy = e.touches[0].clientY - e.touches[1].clientY;
+			const dist = Math.hypot(dx, dy);
+			scale = Math.min(Math.max(pinchStartScale * (dist / pinchStartDist), 1), 5);
+			if (scale === 1) {
+				tx = 0;
+				ty = 0;
+			}
+			applyTransform();
+		} else if (e.touches.length === 1 && dragging) {
+			moved = true;
+			tx = e.touches[0].clientX - dragStartX;
+			ty = e.touches[0].clientY - dragStartY;
+			applyTransform();
+		}
+	}, { passive: false });
+
+	dialog.addEventListener("touchend", () => {
+		dragging = false;
+		pinchStartDist = 0;
+	});
+
+	target.addEventListener("mousedown", (e) => {
+		if (scale <= 1) return;
+		e.preventDefault();
+		dragging = true;
+		moved = false;
+		dragStartX = e.clientX - tx;
+		dragStartY = e.clientY - ty;
+	});
+
+	window.addEventListener("mousemove", (e) => {
+		if (!dragging) return;
+		moved = true;
+		tx = e.clientX - dragStartX;
+		ty = e.clientY - dragStartY;
+		applyTransform();
+	});
+
+	window.addEventListener("mouseup", () => {
+		dragging = false;
+	});
+
+	dialog.addEventListener("click", (e) => {
+		if (moved) {
+			moved = false;
+			return;
+		}
+		if (e.target === dialog || e.target === target) {
+			dialog.close();
+		}
+	});
+
+	dialog.addEventListener("close", resetZoom);
+})();
+</script>

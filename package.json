@@ -4,7 +4,8 @@
 	"description": "A starter repository for a blog web site using the Eleventy site generator.",
 	"type": "module",
 	"scripts": {
-		"build": "npx @11ty/eleventy",
+		"build": "npx @11ty/eleventy && node scripts/minify.mjs && node scripts/generate-pdfs.mjs && node scripts/check-metadata.mjs",
+		"deploy": "npm run build && gh-pages -d _site --dotfiles && node scripts/deploy.mjs",
 		"build-nocolor": "cross-env NODE_DISABLE_COLORS=1 npx @11ty/eleventy",
 		"build-ghpages": "npx @11ty/eleventy --pathprefix=/eleventy-base-blog/",
 		"start": "npx @11ty/eleventy --serve --quiet",
@@ -32,14 +33,17 @@
 	"homepage": "https://github.com/11ty/eleventy-base-blog#readme",
 	"devDependencies": {
 		"@11ty/eleventy": "^3.1.8",
-		"@11ty/eleventy-img": "^7.1.1",
 		"@11ty/eleventy-navigation": "^1.0.5",
-		"@11ty/eleventy-plugin-rss": "^3.1.0",
 		"@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
+		"clean-css": "^5.3.3",
 		"cross-env": "^10.1.0",
+		"gh-pages": "^6.3.0",
+		"html-minifier-terser": "^7.2.0",
 		"luxon": "^3.7.2",
 		"prismjs": "^1.30.0",
-		"zod": "^4.6.7"
+		"puppeteer-core": "^26.0.0",
+		"sharp": "^0.35.6",
+		"terser": "^5.51.4"
 	},
 	"dependencies": {
 		"@zachleat/heading-anchors": "^1.1.0"

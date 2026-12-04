@@ -1,35 +1,18 @@
+import fs from "node:fs";
+import path from "node:path";
 import { IdAttributePlugin, InputPathToUrlTransformPlugin, HtmlBasePlugin } from "@11ty/eleventy";
-import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import pluginSyntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import pluginNavigation from "@11ty/eleventy-navigation";
-import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 
 import pluginFilters from "./_config/filters.js";
 import metadata from "./_data/metadata.js";
 
 /** @param {import("@11ty/eleventy").UserConfig} eleventyConfig */
 export default async function(eleventyConfig) {
-	// Drafts, see also _data/eleventyDataSchema.js
-	eleventyConfig.addPreprocessor("drafts", "*", (data, content) => {
-		if (data.draft) {
-			data.title = `${data.title} (draft)`;
-		}
-
-		if(data.draft && process.env.ELEVENTY_RUN_MODE === "build") {
-			return false;
-		}
-	});
-
-	// Copy the contents of the `public` folder to the output folder
-	// For example, `./public/css/` ends up in `_site/css/`
 	eleventyConfig
-		.addPassthroughCopy({
-			"./public/": "/"
-		})
-		.addPassthroughCopy("./content/feed/pretty-atom-feed.js")
+		.addPassthroughCopy(".nojekyll")
 		.addPassthroughCopy("pages")
-		.addPassthroughCopy("content/articles/*/**/*.{mp4,mp3,pdf,txt,js}")
-		.addPassthroughCopy("content/articles/backrooms-level4294/assets/*.webp");
+		.addPassthroughCopy("content/articles/*/**/*.{mp4,mp3,pdf,txt,js,webp,png,jpg,jpeg,gif,avif,svg}");
 
 	// Run Eleventy when these files change:
 	// https://www.11ty.dev/docs/watch-serve/#add-your-own-watch-targets
@@ -64,44 +47,6 @@ export default async function(eleventyConfig) {
 	eleventyConfig.addPlugin(HtmlBasePlugin);
 	eleventyConfig.addPlugin(InputPathToUrlTransformPlugin);
 
-	eleventyConfig.addPlugin(feedPlugin, {
-		type: "atom", // or "rss", "json"
-		outputPath: "/feed/feed.xml",
-		script: "pretty-atom-feed.js",
-		collection: {
-			name: "posts",
-			limit: 10,
-		},
-		metadata: {
-			language: metadata.language,
-			title: metadata.title,
-			subtitle: metadata.description,
-			base: metadata.url,
-			author: metadata.author,
-		}
-	});
-
-	// Image optimization: https://www.11ty.dev/docs/plugins/image/#eleventy-transform
-	eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
-		// Output formats for each image.
-		formats: ["avif", "webp", "auto"],
-
-		// widths: ["auto"],
-
-		failOnError: false,
-		htmlOptions: {
-			imgAttributes: {
-				// e.g. <img loading decoding> assigned on the HTML tag will override these values.
-				loading: "lazy",
-				decoding: "async",
-			}
-		},
-
-		sharpOptions: {
-			animated: true,
-		},
-	});
-
 	// Filters
 	eleventyConfig.addPlugin(pluginFilters);
 
@@ -124,6 +69,26 @@ export default async function(eleventyConfig) {
 	// eleventyConfig.setServerPassthroughCopyBehavior("passthrough");
 	eleventyConfig.setServerOptions({
 		showAllHosts: true,
+	});
+
+	eleventyConfig.on("eleventy.after", ({ dir }) => {
+		const pagesDir = path.join(dir.output, "pages");
+		if (!fs.existsSync(pagesDir)) return;
+		const snippet = `<script data-tool-home-btn>(function(){var h=document.createElement("div");var s=h.attachShadow({mode:"open"});s.innerHTML='<style>a{position:fixed;bottom:16px;right:16px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(24,24,27,0.84);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.16);box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:background .15s,transform .15s}a:hover{background:#0f766e;transform:translateY(-1px)}@media print{a{display:none}}</style><a href="/" aria-label="Zurück zur Startseite" title="Zurück zur Startseite"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5"/><path d="M4 6.5V14h8V6.5"/></svg>Home</a>';document.body.appendChild(h);})();</script>`;
+		const walk = (d) => {
+			for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+				const full = path.join(d, entry.name);
+				if (entry.isDirectory()) walk(full);
+				else if (entry.name.endsWith(".html")) {
+					const html = fs.readFileSync(full, "utf8");
+					if (!html.includes("data-tool-home-btn")) {
+						const out = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${snippet}</body>`) : `${html}${snippet}`;
+						fs.writeFileSync(full, out, "utf8");
+					}
+				}
+			}
+		};
+		walk(pagesDir);
 	});
 };
 

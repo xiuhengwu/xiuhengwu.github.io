@@ -1,8 +1,7 @@
 ---
-title: A Little Magic against Learningapps
+title: "A Little Magic against Learningapps"
 date: 2024-01-01
 ---
-
 > **PLEASE NOTICE: This program is only a piece of art, don't actually rely on it to complete your works**
 
 1. Drag the rectangle below to the bookmarks bar of your browser

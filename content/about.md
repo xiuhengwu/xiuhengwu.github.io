@@ -7,4 +7,4 @@ const showLanguageBar = true;
 ---
 <h1 data-i18n="aboutTitle">About</h1>
 
-<p data-i18n="aboutBio">I am a person that writes stuff.</p>
+Build with *[Eleventy](https://www.11ty.dev/)*
