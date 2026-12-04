@@ -14,7 +14,7 @@ function findMissingTools() {
 
 	return fs
 		.readdirSync(PAGES_DIR, { withFileTypes: true })
-		.filter((d) => d.isDirectory())
+		.filter((d) => d.isDirectory() && !d.name.startsWith("_"))
 		.map((d) => d.name)
 		.filter((slug) => !meta[slug] || !meta[slug].title);
 }

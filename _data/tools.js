@@ -13,7 +13,7 @@ export default function () {
 
 	return fs
 		.readdirSync(pagesDir, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
+		.filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
 		.map((entry) => {
 			const slug = entry.name;
 			const meta = metaMap[slug] || {};

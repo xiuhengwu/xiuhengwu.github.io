@@ -11,7 +11,9 @@ import metadata from "./_data/metadata.js";
 export default async function(eleventyConfig) {
 	eleventyConfig
 		.addPassthroughCopy(".nojekyll")
-		.addPassthroughCopy("pages")
+		.addPassthroughCopy({ "pages": "pages" }, {
+			filter: (filePath) => !filePath.split(/[/\\]/).some((part) => part.startsWith("_"))
+		})
 		.addPassthroughCopy("content/articles/*/**/*.{mp4,mp3,pdf,txt,js,webp,png,jpg,jpeg,gif,avif,svg}");
 
 	// Run Eleventy when these files change:
