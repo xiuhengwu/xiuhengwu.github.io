@@ -35,7 +35,7 @@ export default async function(eleventyConfig) {
 
 	// Bundle <script> content and adds a {% js %} paired shortcode
 	eleventyConfig.addBundle("js", {
-		toFileDirectory: "dist",
+		toFileDirectory: "articles",
 		// Add all <script> content to the `js` bundle (use <script eleventy:ignore> to opt-out)
 		// Supported selectors: https://www.npmjs.com/package/posthtml-match-helper
 		bundleHtmlContentFromSelector: "script",
@@ -81,7 +81,7 @@ export default async function(eleventyConfig) {
 			for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
 				const full = path.join(d, entry.name);
 				if (entry.isDirectory()) walk(full);
-				else if (entry.name.endsWith(".html")) {
+				else if (entry.name.endsWith(".html") && full !== path.join(pagesDir, "index.html")) {
 					const html = fs.readFileSync(full, "utf8");
 					if (!html.includes("data-tool-home-btn")) {
 						const out = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${snippet}</body>`) : `${html}${snippet}`;

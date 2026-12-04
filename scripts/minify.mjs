@@ -286,7 +286,7 @@ async function run() {
 				mutated = true;
 			}
 		}
-		if (ext === ".html" && file.startsWith(PAGES_DIR + path.sep)) {
+		if (ext === ".html" && file.startsWith(PAGES_DIR + path.sep) && file !== path.join(PAGES_DIR, "index.html")) {
 			const updated = injectToolHomeButton(raw);
 			if (updated !== raw) {
 				raw = updated;
